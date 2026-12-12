@@ -186,6 +186,7 @@ input{width:100%;padding:11px 12px;border-radius:12px;border:2px solid var(--lin
     <h2 style="margin-top:0">Dylan’s log</h2>
     <p id="gateMsg">Checking sign-in…</p>
     <button id="enter" class="big hide">Open Dylan’s log</button>
+    <div id="help" class="hide"><a class="big" href="https://claude.ai/login" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none">Sign in to Claude</a> <button class="big" id="reload" style="margin-left:8px">Reload</button></div>
   </section>
 
   <section id="app" class="hide">
@@ -459,10 +460,14 @@ input{width:100%;padding:11px 12px;border-radius:12px;border:2px solid var(--lin
   }
   $("enter").onclick=function(e){burst(e.clientX,e.clientY,["⭐","🌙","✨"],8);startApp()};
 
-  var gt=setTimeout(function(){if(!db)$("gateMsg").textContent="Sign in to Claude to open Dylan’s log, then reload."},8000);
+  function noDb(){
+    $("gateMsg").textContent="Dylan’s log opens only for people signed in to Claude with access. Sign in, then come back to this page and reload. If you were sent this link, ask the owner to invite you as a contributor.";
+    $("help").classList.remove("hide");$("reload").onclick=function(){location.reload()};
+  }
+  var gt=setTimeout(function(){if(!db)noDb()},8000);
   Promise.all([claude.use("db"),claude.use("user"),claude.use("assets")]).then(function(r){
     clearTimeout(gt);db=r[0];assets=r[2];setAvatar(null);
-    if(!db){$("gateMsg").textContent="Sign in to Claude to open Dylan’s log, then reload.";return}
+    if(!db){noDb();return}
     return (r[1]?r[1].me():Promise.resolve(null)).then(function(v){
       me=v;$("gateMsg").textContent=me&&me.name?"Welcome back, "+me.name.split(" ")[0]+". Dylan’s asleep.":"Welcome. Dylan’s asleep.";
       $("enter").classList.remove("hide");
