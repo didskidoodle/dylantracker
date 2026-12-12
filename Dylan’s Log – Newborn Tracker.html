@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dylan’s Log – Newborn Tracker</title>
+<meta name="claude:search" content="A dreamy newborn tracker for a baby named Dylan with an animated sleeping-baby scene under a twinkling sky. The sky scene follows Philippine time, showing a starry night, sunrise, bright day and sunset, with Dylan asleep at night and awake by day. A countdown ring shows when the next feeding is due, based on a chosen interval such as every 2 hours. Parents log feeds, sleep and diaper changes in a slide-up sheet, see time since the last one, and browse history. Looks like a soft nursery night-sky baby journal app.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@500;700;800&display=swap">
+<style>
+:root{--sky1:#bfe3ff;--sky2:#ffd9e6;--sky3:#fff1cf;--star:#fff;--orb:#ffc94d;--cutop:0;--cloud:#fff;--blanket:#8fb8ff;--blanket2:#6f9cf5;
+--bg:#fff8f1;--card:#fff;--ink:#2a2552;--mute:#7a74a3;--line:rgba(42,37,82,.1);--feed:#f0883e;--sleep:#6e5fe0;--diaper:#22b48a;--btn:#2a2552;--btnink:#fff;--accent:#f3b93c;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sky1:#1b1946;--sky2:#4a3d94;--sky3:#c9779a;--star:#fff6d6;--orb:#ffe7a3;--cutop:1;--cloud:#6f64b8;--blanket:#7a6df0;--blanket2:#5f52d6;--bg:#13112b;--card:#201d47;--ink:#f6f2ff;--mute:#aaa4da;--line:rgba(255,255,255,.1);--feed:#ffb27a;--sleep:#a99cff;--diaper:#7fe3be;--btn:#ffe7a3;--btnink:#1b1946;--accent:#ffe7a3;color-scheme:dark}}
+:root[data-theme="dark"]{--sky1:#1b1946;--sky2:#4a3d94;--sky3:#c9779a;--star:#fff6d6;--orb:#ffe7a3;--cutop:1;--cloud:#6f64b8;--blanket:#7a6df0;--blanket2:#5f52d6;--bg:#13112b;--card:#201d47;--ink:#f6f2ff;--mute:#aaa4da;--line:rgba(255,255,255,.1);--feed:#ffb27a;--sleep:#a99cff;--diaper:#7fe3be;--btn:#ffe7a3;--btnink:#1b1946;--accent:#ffe7a3;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.45;min-height:100vh}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--sky1);z-index:10}
+main{max-width:520px;margin:0 auto;padding-bottom:40px}
+h1,h2,.fred{font-family:Fredoka,Nunito,system-ui,sans-serif;font-weight:600}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* hero */
+.hero{position:relative;border-radius:0 0 36px 36px;overflow:hidden;background:linear-gradient(var(--sky1),var(--sky2) 60%,var(--sky3))}
+.hero svg{display:block;width:100%;height:auto}
+.head{position:absolute;left:16px;top:16px;right:16px;display:flex;align-items:center;gap:12px;color:#fff;text-shadow:0 1px 10px rgba(30,20,80,.35)}
+:root:not([data-theme="dark"]) .head{color:#2a2552;text-shadow:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .head{color:#fff;text-shadow:0 1px 10px rgba(30,20,80,.35)}}
+:root[data-theme="dark"] .head{color:#fff}
+.avatar{position:relative;width:58px;height:58px;border-radius:50%;border:3px solid var(--accent);background:var(--card);display:grid;place-items:center;font-size:1.8rem;padding:0;overflow:visible;flex:none}
+.avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.avatar .cam{position:absolute;right:-6px;bottom:-6px;background:var(--card);border-radius:50%;font-size:.8rem;width:22px;height:22px;display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.head h1{margin:0;font-size:2rem;line-height:1}
+.head p{margin:2px 0 0;font-size:.85rem;font-weight:700;opacity:.9}
+.hint{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:.75rem;font-weight:700;color:#fff;opacity:.85}
+
+#hero .head{color:var(--headc,#fff);text-shadow:var(--heads,0 1px 10px rgba(30,20,80,.35))}
+#hero .hint{color:var(--headc,#fff)}
+.clk{position:absolute;right:14px;top:18px;background:rgba(255,255,255,.22);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:999px;padding:5px 11px;font-weight:800;font-size:.78rem;color:var(--headc,#fff)}
+.awake .zz{display:none}
+/* scene animation */
+.star{animation:twinkle 3s ease-in-out infinite}
+.cloud{animation:drift 26s linear infinite}
+.cloud.b{animation-duration:38s;animation-delay:-14s}
+.zz{opacity:0;animation:floatz 4.5s ease-in infinite;font-family:Fredoka,sans-serif;fill:#fff}
+.breathe{transform-origin:180px 205px;animation:breathe 4s ease-in-out infinite}
+.open,.smile{opacity:0}
+.awake .open,.awake .smile{opacity:1}
+.awake .shut,.awake .calm{opacity:0}
+.awake .head-g{animation:wiggle .5s ease 2}
+@keyframes twinkle{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+@keyframes drift{from{transform:translateX(-120px)}to{transform:translateX(420px)}}
+@keyframes floatz{0%{opacity:0;transform:translate(0,10px) scale(.7)}25%{opacity:.95}100%{opacity:0;transform:translate(18px,-34px) scale(1.2)}}
+@keyframes breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.035)}}
+@keyframes wiggle{0%,100%{transform:rotate(0)}30%{transform:rotate(-4deg)}70%{transform:rotate(4deg)}}
+.star,.cloud,.breathe,.zz,.head-g{transform-box:fill-box}
+.head-g{transform-origin:center bottom}
+.orbit{animation:rise-in 1.4s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise-in{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+
+/* particles + toast */
+.p{position:fixed;z-index:50;pointer-events:none;font-size:1.5rem;animation:burst 1.1s ease-out forwards}
+@keyframes burst{from{opacity:1;transform:translate(0,0) scale(.6)}to{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.3) rotate(var(--r))}}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);background:var(--btn);color:var(--btnink);padding:10px 18px;border-radius:999px;font-weight:800;opacity:0;pointer-events:none;transition:.3s;z-index:60}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* gate */
+.gate{padding:24px 20px;text-align:center}
+.gate p{color:var(--mute);margin:6px 0 16px}
+.big{background:var(--btn);color:var(--btnink);border-radius:16px;padding:14px 22px;font-weight:800;font-size:1rem;transition:transform .15s}
+.big:active{transform:scale(.96)}
+
+/* action cards */
+.sec{padding:0 16px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;position:relative}
+.act.feed{grid-column:1/-1}
+.act{background:var(--card);border-radius:22px;padding:12px 8px 12px;text-align:center;box-shadow:0 8px 24px rgba(40,30,100,.18);transition:transform .18s;border-bottom:4px solid var(--c);color:var(--ink)}
+.act:hover{transform:translateY(-3px)}
+.act:active{transform:scale(.96)}
+.act .ic{width:46px;height:46px;margin:0 auto 4px;display:block}
+.act b{display:block;font-family:Fredoka,sans-serif;font-size:1.05rem}
+.act .n{font-size:1.25rem;font-weight:800;color:var(--c);display:block;line-height:1.2}
+.act .n.bump{animation:bump .5s ease}
+.act small{display:block;font-size:.72rem;color:var(--mute);font-weight:700;min-height:1.1em}
+@keyframes bump{40%{transform:scale(1.35)}}
+.feed{--c:var(--feed)}.sleep{--c:var(--sleep)}.diaper{--c:var(--diaper)}
+
+/* next feeding */
+.next{--c:var(--feed);position:relative;margin-top:-26px;background:var(--card);border-radius:26px;padding:16px;box-shadow:0 8px 24px rgba(40,30,100,.18);display:grid;grid-template-columns:104px 1fr;gap:14px;align-items:center;border-bottom:4px solid var(--c)}
+.rwrap{position:relative;width:104px;height:104px}
+.ring{width:104px;height:104px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:10}
+.ring .trk{stroke:var(--line)}
+.ring .prg{stroke:var(--c);stroke-linecap:round;stroke-dasharray:326.7;stroke-dashoffset:326.7;transition:stroke-dashoffset 1s ease,stroke .3s}
+.rwrap span{position:absolute;inset:0;display:grid;place-items:center;font-size:2rem}
+.nt small{display:block;font-weight:800;color:var(--mute);font-size:.8rem}
+.nt b{display:block;font-family:Fredoka,sans-serif;font-size:1.9rem;line-height:1.1}
+.nt .left{display:block;font-weight:800;color:var(--c)}
+.next .big{background:var(--feed);color:#fff;margin-top:8px;padding:9px 16px}
+.next.soon .rwrap span{animation:beat 1.2s ease-in-out infinite}
+.next.late{--c:#e0566b}
+.gap{--c:var(--feed);grid-column:1/-1;border-top:1px solid var(--line);padding-top:12px}
+.gap small{display:block;font-weight:800;color:var(--mute);font-size:.8rem;margin-bottom:6px}
+.gap .chip{padding:6px 12px}
+.gap .chip.on{transform:none}
+@keyframes beat{50%{transform:scale(1.2)}}
+/* history */
+h2{font-size:1.2rem;margin:26px 0 10px}
+.list{background:var(--card);border-radius:22px;padding:6px 14px}
+.item{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border:0}
+.item.pop{animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{opacity:0;transform:scale(.85) translateY(-8px)}}
+.bub{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;font-size:1.3rem;flex:none;background:color-mix(in srgb,var(--c) 22%,transparent)}
+.item b{display:block}
+.item .t{font-size:.8rem;color:var(--mute)}
+.x{margin-left:auto;background:transparent;color:var(--mute);border:1px solid var(--line);border-radius:10px;padding:5px 10px;font-size:.8rem;font-weight:700}
+.empty{color:var(--mute);padding:18px 0;text-align:center}
+
+/* sheet */
+#back{position:fixed;inset:0;background:rgba(10,8,40,.55);opacity:0;pointer-events:none;transition:.25s;z-index:30}
+#back.on{opacity:1;pointer-events:auto}
+#sheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:520px;max-height:92vh;max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;background:var(--card);border-radius:28px 28px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.9,.25,1);z-index:40;border-top:5px solid var(--c)}
+#sheet.on{transform:none}
+#sheet h3{margin:0 0 6px;font-family:Fredoka,sans-serif;font-size:1.3rem}
+label{display:block;font-size:.8rem;font-weight:800;color:var(--mute);margin:12px 0 5px}
+input{width:100%;padding:11px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--bg);border:2px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:800;color:var(--ink);transition:.15s}
+.chip.on{background:var(--c);border-color:var(--c);color:#fff;transform:scale(1.05)}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.save{width:100%;margin-top:16px;background:var(--c);color:#fff;border-radius:16px;padding:14px;font-weight:800;font-size:1.05rem}
+.save:disabled{opacity:.6}
+.err{color:#e0566b;font-weight:700;font-size:.85rem;min-height:1.2em;margin-top:6px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <header class="hero" id="hero">
+    <svg id="scene" viewBox="0 0 360 230" role="img" aria-label="Illustration of Dylan sleeping under a starry sky. Tap to wake him.">
+      <defs>
+        <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky1)"/><stop offset=".6" style="stop-color:var(--sky2)"/><stop offset="1" style="stop-color:var(--sky3)"/></linearGradient>
+        <clipPath id="cp"><rect width="360" height="230"/></clipPath>
+      </defs>
+      <rect width="360" height="230" fill="url(#g)"/>
+      <g id="stars"></g>
+      <g class="orbit">
+        <circle id="orb" cx="296" cy="66" r="26" fill="#ffe7a3"/>
+        <circle id="cut" cx="308" cy="58" r="24" fill="#1b1946" opacity="0"/>
+      </g>
+      <g clip-path="url(#cp)">
+        <g class="cloud"><g fill="var(--cloud)" opacity=".85"><ellipse cx="40" cy="120" rx="34" ry="12"/><ellipse cx="62" cy="112" rx="22" ry="12"/><ellipse cx="22" cy="114" rx="16" ry="9"/></g></g>
+        <g class="cloud b"><g fill="var(--cloud)" opacity=".7"><ellipse cx="20" cy="82" rx="28" ry="10"/><ellipse cx="38" cy="75" rx="18" ry="10"/></g></g>
+      </g>
+      <text class="zz" x="226" y="128" font-size="20">z</text>
+      <text class="zz" x="238" y="112" font-size="26" style="animation-delay:1.4s">Z</text>
+      <text class="zz" x="252" y="92" font-size="32" style="animation-delay:2.8s">Z</text>
+      <g class="breathe">
+        <g class="head-g">
+          <path d="M150 130c0-24 14-40 30-40s30 16 30 40c0 22-14 36-30 36s-30-14-30-36z" fill="#f7cfae"/>
+          <path d="M170 92c4-10 16-12 22-4-8-1-14 1-22 4z" fill="none" stroke="#7a5240" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="158" cy="140" r="7" fill="#ff9fb0" opacity=".55"/><circle cx="202" cy="140" r="7" fill="#ff9fb0" opacity=".55"/>
+          <g class="shut" fill="none" stroke="#5a3a2e" stroke-width="3" stroke-linecap="round"><path d="M162 124q6 6 12 0"/><path d="M186 124q6 6 12 0"/></g>
+          <g class="open" fill="#3a2a2a"><circle cx="168" cy="124" r="5"/><circle cx="192" cy="124" r="5"/><circle cx="169.6" cy="122.4" r="1.6" fill="#fff"/><circle cx="193.6" cy="122.4" r="1.6" fill="#fff"/></g>
+          <path class="calm" d="M174 146q6 4 12 0" fill="none" stroke="#c0605f" stroke-width="3" stroke-linecap="round"/>
+          <path class="smile" d="M170 144q10 12 20 0z" fill="#c0605f"/>
+        </g>
+        <path d="M96 232c0-34 36-56 84-56s84 22 84 56z" fill="var(--blanket)"/>
+        <path d="M120 200c20 8 100 8 120 0M112 214c24 10 112 10 136 0" fill="none" stroke="var(--blanket2)" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+        <circle cx="140" cy="186" r="9" fill="#f7cfae"/><circle cx="220" cy="186" r="9" fill="#f7cfae"/>
+      </g>
+    </svg>
+    <div class="head">
+      <button class="avatar" id="avatar" aria-label="Dylan’s photo"><span id="avTxt">👶</span></button>
+      <div><h1>Dylan</h1><p id="greet">Sweet dreams</p></div>
+    </div>
+    <div class="hint">Tap Dylan to say hi</div>
+    <button class="clk" id="clk" aria-label="Philippine time. Tap to preview the day"></button>
+  </header>
+
+  <section id="gate" class="gate">
+    <h2 style="margin-top:0">Dylan’s log</h2>
+    <p id="gateMsg">Checking sign-in…</p>
+    <button id="enter" class="big hide">Open Dylan’s log</button>
+  </section>
+
+  <section id="app" class="hide">
+    <div class="sec">
+      <div class="next" id="next">
+        <div class="rwrap"><svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="trk" cx="60" cy="60" r="52"/><circle class="prg" id="prg" cx="60" cy="60" r="52"/></svg><span>🍼</span></div>
+        <div class="nt"><small>Next feeding around</small><b id="nTime">—</b><span class="left" id="nLeft">Log Dylan’s first feed to start the clock</span><button class="big" id="nowBtn">Log a feed</button></div>
+        <div class="gap"><small>Feed Dylan about every</small><div class="chips" id="gapChips"><button class="chip" data-m="90">1½ h</button><button class="chip on" data-m="120">2 h</button><button class="chip" data-m="150">2½ h</button><button class="chip" data-m="180">3 h</button></div></div>
+      </div>
+      <div class="actions">
+        <button class="act feed" data-t="feed"><svg class="ic" viewBox="0 0 48 48"><rect x="15" y="17" width="18" height="26" rx="6" fill="var(--c)"/><rect x="15" y="25" width="18" height="6" fill="#fff" opacity=".5"/><rect x="13" y="12" width="22" height="7" rx="3" fill="var(--ink)" opacity=".85"/><path d="M20 12c0-6 8-6 8 0z" fill="#ffd7a8"/></svg><b>Feed</b><span class="n" id="nFeed">0</span><small id="lFeed">&nbsp;</small></button>
+        <button class="act sleep" data-t="sleep"><svg class="ic" viewBox="0 0 48 48"><path d="M32 6a18 18 0 1 0 10 30A14 14 0 0 1 32 6z" fill="var(--c)"/><circle cx="38" cy="14" r="2" fill="var(--c)"/><circle cx="43" cy="22" r="1.5" fill="var(--c)"/></svg><b>Sleep</b><span class="n" id="nSleep">0m</span><small id="lSleep">&nbsp;</small></button>
+        <button class="act diaper" data-t="diaper"><svg class="ic" viewBox="0 0 48 48"><path d="M6 14h36v10c0 10-8 18-18 18S6 34 6 24z" fill="var(--c)"/><path d="M6 14h36v6H6z" fill="#fff" opacity=".45"/><circle cx="24" cy="30" r="3.5" fill="#fff" opacity=".8"/></svg><b>Diaper</b><span class="n" id="nDiaper">0</span><small id="lDiaper">&nbsp;</small></button>
+      </div>
+      <h2>Recent</h2>
+      <div class="list" id="list"><div class="empty">Loading…</div></div>
+    </div>
+  </section>
+</main>
+
+<div id="back"></div>
+<div id="sheet" role="dialog" aria-modal="true" aria-label="Add entry">
+  <h3 id="sTitle">Feed</h3>
+  <div id="f-feed">
+    <label>What kind?</label>
+    <div class="chips" id="feedKind"><button class="chip on">Breast</button><button class="chip">Bottle</button><button class="chip">Pumped</button><button class="chip">Formula</button></div>
+    <div class="row"><div><label for="feedMl">Amount (oz)</label><input id="feedMl" type="number" min="0" step="0.25" inputmode="decimal" placeholder="optional"></div><div><label for="feedMin">Minutes</label><input id="feedMin" type="number" min="0" inputmode="numeric" placeholder="optional"></div></div>
+    <label for="feedAt">When</label><input id="feedAt" type="datetime-local">
+  </div>
+  <div id="f-sleep" class="hide">
+    <div class="row"><div><label for="sleepStart">Fell asleep</label><input id="sleepStart" type="datetime-local"></div><div><label for="sleepEnd">Woke up</label><input id="sleepEnd" type="datetime-local"></div></div>
+  </div>
+  <div id="f-diaper" class="hide">
+    <label>What was in it?</label>
+    <div class="chips" id="diaperKind"><button class="chip on">Wet</button><button class="chip">Dirty</button><button class="chip">Wet + dirty</button><button class="chip">Dry</button></div>
+    <label for="diaperAt">When</label><input id="diaperAt" type="datetime-local">
+  </div>
+  <label for="note">Note</label><input id="note" type="text" maxlength="140" placeholder="optional">
+  <button class="save" id="save">Save feed</button>
+  <div class="err" id="err" role="alert"></div>
+</div>
+<div id="toast"></div>
+
+<script>
+(function(){
+  var ICON={feed:"🍼",sleep:"😴",diaper:"🧷"};
+  var LABEL={feed:"Feed",sleep:"Sleep",diaper:"Diaper"};
+  var BURST={feed:["🍼","💛","✨"],sleep:["🌙","⭐","💤"],diaper:["💧","💚","✨"]};
+  var settings={gapMin:120},db=null,me=null,assets=null,tab="feed",entries=[],started=false,seen=null,last={feed:-1,sleep:-1,diaper:-1};
+  var $=function(id){return document.getElementById(id)};
+  function pad(n){return String(n).padStart(2,"0")}
+  function toLocal(ms){var d=new Date(ms);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+"T"+pad(d.getHours())+":"+pad(d.getMinutes())}
+  function fmt(ms){return new Date(ms).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}
+  function dur(min){min=Math.round(min);var h=Math.floor(min/60),m=min%60;return h?h+"h "+m+"m":m+"m"}
+  function ago(ms){var m=Math.floor((Date.now()-ms)/60000);if(m<1)return "just now";if(m<60)return m+"m ago";var h=Math.floor(m/60);if(h<24)return h+"h "+(m%60)+"m ago";return Math.floor(h/24)+"d ago"}
+
+  // stars
+  (function(){
+    var g=$("stars"),ns="http://www.w3.org/2000/svg",s=7;
+    for(var i=0;i<26;i++){
+      s=(s*9301+49297)%233280;var x=(s/233280)*360;
+      s=(s*9301+49297)%233280;var y=(s/233280)*120;
+      s=(s*9301+49297)%233280;var r=0.8+(s/233280)*1.8;
+      var c=document.createElementNS(ns,"circle");
+      c.setAttribute("cx",x.toFixed(1));c.setAttribute("cy",y.toFixed(1));c.setAttribute("r",r.toFixed(1));
+      c.setAttribute("fill","var(--star)");c.setAttribute("class","star");
+      c.style.animationDelay=(i*0.37%3).toFixed(2)+"s";
+      g.appendChild(c);
+    }
+  })();
+
+  function burst(x,y,list,n){
+    for(var i=0;i<(n||9);i++){
+      var p=document.createElement("span");p.className="p";p.textContent=list[i%list.length];
+      p.style.left=x+"px";p.style.top=y+"px";
+      var a=Math.random()*Math.PI*2,d=50+Math.random()*80;
+      p.style.setProperty("--dx",Math.cos(a)*d+"px");p.style.setProperty("--dy",(Math.sin(a)*d-50)+"px");
+      p.style.setProperty("--r",(Math.random()*80-40)+"deg");
+      document.body.appendChild(p);setTimeout(function(el){el.remove()}.bind(null,p),1200);
+    }
+  }
+  function toast(t){var el=$("toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(function(){el.classList.remove("on")},2200)}
+
+  // sky follows Philippine time (Asia/Manila)
+  var dayNow=false,preview=0,pvT=null;
+  var STOPS=[[0,"#14123a","#2f2a73","#7a4f95"],[4.5,"#1a1848","#3b3585","#8a5a9e"],[5.5,"#3d4a8f","#e58aa6","#ffc58a"],[7,"#6bb8f5","#bfe3ff","#fff0cf"],[10,"#4aa8f2","#a9d8ff","#e6f4ff"],[13,"#3b9bf0","#9fd3ff","#e3f2ff"],[16,"#5fb0f0","#bfe0ff","#fff1c9"],[17.5,"#6f8fd8","#f4a98f","#ffd58a"],[18.5,"#3b3a85","#b0589b","#ff9a6b"],[19.5,"#1f1c52","#4a3d94","#b0589b"],[21,"#15133c","#2f2a73","#7a4f95"],[24,"#14123a","#2f2a73","#7a4f95"]];
+  function hx(c){return[1,3,5].map(function(i){return parseInt(c.substr(i,2),16)})}
+  function mix(a,b,t){var x=hx(a),y=hx(b);return "#"+x.map(function(v,i){var n=Math.round(v+(y[i]-v)*t);return (n<16?"0":"")+n.toString(16)}).join("")}
+  function lum(c){var x=hx(c);return (0.299*x[0]+0.587*x[1]+0.114*x[2])/255}
+  function manila(){
+    var h=0,m=0;
+    new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Manila",hour:"numeric",minute:"numeric",hourCycle:"h23"}).formatToParts(new Date()).forEach(function(x){if(x.type==="hour")h=+x.value;if(x.type==="minute")m=+x.value});
+    return h+m/60;
+  }
+  function nightness(h){if(h>=20.5||h<4.5)return 1;if(h<7)return 1-(h-4.5)/2.5;if(h<=17.5)return 0;return (h-17.5)/3}
+  function paintSky(){
+    var h=(manila()+preview)%24,i=0;
+    while(i<STOPS.length-2&&h>=STOPS[i+1][0])i++;
+    var a=STOPS[i],b=STOPS[i+1],t=(h-a[0])/(b[0]-a[0]);
+    var s1=mix(a[1],b[1],t),s2=mix(a[2],b[2],t),s3=mix(a[3],b[3],t),nf=nightness(h),r=document.documentElement.style;
+    r.setProperty("--sky1",s1);r.setProperty("--sky2",s2);r.setProperty("--sky3",s3);
+    r.setProperty("--cloud",mix("#ffffff","#6f64b8",nf));
+    var white=lum(mix(s1,s2,.35))<.55;
+    r.setProperty("--headc",white?"#fff":"#2a2552");
+    r.setProperty("--heads",white?"0 1px 10px rgba(30,20,80,.35)":"none");
+    $("stars").style.opacity=Math.max(0,(nf-.2)/.8);
+    var moon=h>=18.5||h<5.5,tt=moon?((h-18.5+24)%24)/11:(h-5.5)/13;
+    var x=60+260*tt,y=150-95*Math.sin(Math.PI*tt),orb=$("orb"),cut=$("cut");
+    orb.setAttribute("cx",x.toFixed(1));orb.setAttribute("cy",y.toFixed(1));orb.style.fill=moon?"#ffe7a3":"#ffc94d";
+    cut.setAttribute("cx",(x+12).toFixed(1));cut.setAttribute("cy",(y-8).toFixed(1));
+    var f=Math.min(1,y/230);
+    cut.setAttribute("fill",f<.6?mix(s1,s2,f/.6):mix(s2,s3,(f-.6)/.4));cut.setAttribute("opacity",moon?1:0);
+    dayNow=nf<.5;
+    $("scene").classList.toggle("awake",dayNow);
+    var hh=Math.floor(h),mm=Math.floor((h-hh)*60);
+    var em=nf>.7?"🌙":h<7?"🌅":(h>=17.5&&h<19.5)?"🌇":"☀️";
+    $("clk").textContent=em+" "+((hh%12)||12)+":"+(mm<10?"0":"")+mm+" "+(hh>=12?"PM":"AM")+(preview?" · preview":" · PH");
+    $("greet").textContent=(h<5?"Up in the night shift":h<12?"Good morning":h<18?"Good afternoon":h<21?"Good evening":"Sweet dreams")+(me&&me.name?", "+me.name.split(" ")[0]:"");
+  }
+  $("clk").onclick=function(){preview=(preview+3)%24;paintSky();clearTimeout(pvT);pvT=setTimeout(function(){preview=0;paintSky()},8000)};
+  paintSky();setInterval(paintSky,60000);
+
+  // tap baby
+  var hr=new Date().getHours();
+  
+  $("scene").addEventListener("click",function(e){
+    var s=$("scene");s.classList.add("awake");
+    burst(e.clientX,e.clientY,["💖","💛","✨","👶"],7);
+    clearTimeout(s.t);s.t=setTimeout(function(){if(!dayNow)s.classList.remove("awake")},1800);
+  });
+
+  // chips
+  function chipSel(id){var on=$(id).querySelector(".chip.on");return on?on.textContent:""}
+  ["feedKind","diaperKind"].forEach(function(id){
+    $(id).addEventListener("click",function(e){
+      if(!e.target.classList.contains("chip"))return;
+      $(id).querySelectorAll(".chip").forEach(function(c){c.classList.remove("on")});e.target.classList.add("on");
+    });
+  });
+
+  // sheet
+  function resetTimes(){var n=Date.now();$("feedAt").value=toLocal(n);$("diaperAt").value=toLocal(n);$("sleepEnd").value=toLocal(n);$("sleepStart").value=toLocal(n-3600000)}
+  function openSheet(t){
+    tab=t;$("sheet").style.setProperty("--c","var(--"+t+")");
+    $("sTitle").textContent="Log a "+LABEL[t].toLowerCase();$("save").textContent="Save "+LABEL[t].toLowerCase();
+    ["feed","sleep","diaper"].forEach(function(k){$("f-"+k).classList.toggle("hide",k!==t)});
+    $("err").textContent="";resetTimes();
+    $("sheet").classList.add("on");$("back").classList.add("on");
+  }
+  function closeSheet(){$("sheet").classList.remove("on");$("back").classList.remove("on")}
+  $("back").onclick=closeSheet;
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")closeSheet()});
+  document.querySelectorAll(".act").forEach(function(b){b.onclick=function(){openSheet(b.dataset.t)}});
+
+  function describe(e){
+    if(e.type==="feed"){var p=[e.kind||"Feed"];if(e.oz)p.push(e.oz+" oz");else if(e.ml)p.push((Math.round(e.ml/29.5735*10)/10)+" oz");if(e.minutes)p.push(e.minutes+" min");return p.join(", ")}
+    if(e.type==="sleep")return "Slept "+dur(e.minutes||0);
+    return "Diaper: "+(e.kind||"").toLowerCase();
+  }
+
+  function setText(id,v){var el=$(id);if(el.textContent!==String(v)){el.textContent=v;el.classList.remove("bump");void el.offsetWidth;el.classList.add("bump")}}
+  function updateNext(){
+    var n=$("next"),gap=(settings.gapMin||120)*60000,lf=last.feed,p=$("prg");
+    n.classList.remove("soon","late");
+    if(!(lf>0)){$("nTime").textContent="—";$("nLeft").textContent="Log Dylan’s first feed to start the clock";p.style.strokeDashoffset=326.7;return}
+    var due=lf+gap,diff=due-Date.now(),t=new Date(due);
+    var tm=t.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
+    if(t.toDateString()!==new Date().toDateString())tm=t.toLocaleDateString([],{weekday:"short"})+" "+tm;
+    $("nTime").textContent=tm;
+    $("nLeft").textContent=diff>60000?"in "+dur(diff/60000):diff>-60000?"due now":"overdue by "+dur(-diff/60000);
+    if(diff<=0)n.classList.add("late");else if(diff<=900000)n.classList.add("soon");
+    p.style.strokeDashoffset=326.7*(1-Math.min(1,Math.max(0,(Date.now()-lf)/gap)));
+  }
+  function markGap(){document.querySelectorAll("#gapChips .chip").forEach(function(c){c.classList.toggle("on",Number(c.dataset.m)===settings.gapMin)})}
+  function since(){updateNext();
+    ["feed","sleep","diaper"].forEach(function(t){
+      var l="l"+t[0].toUpperCase()+t.slice(1);
+      $(l).textContent=last[t]>0?ago(last[t]):"none yet";
+    });
+  }
+
+  function render(){
+    var d0=new Date();d0.setHours(0,0,0,0);var s0=d0.getTime();
+    var f=0,di=0,sl=0;last={feed:-1,sleep:-1,diaper:-1};
+    entries.forEach(function(e){
+      if(e.at>last[e.type])last[e.type]=e.at;
+      if(e.at>=s0){if(e.type==="feed")f++;else if(e.type==="diaper")di++;else if(e.type==="sleep")sl+=e.minutes||0}
+    });
+    setText("nFeed",f);setText("nDiaper",di);setText("nSleep",dur(sl));since();
+
+    var box=$("list");box.textContent="";
+    if(!entries.length){var m=document.createElement("div");m.className="empty";m.textContent="Nothing logged yet. Tap Feed, Sleep or Diaper to add Dylan’s first entry.";box.appendChild(m);seen={};return}
+    var first=seen===null;var now={};
+    entries.slice(0,50).forEach(function(e){
+      now[e.id]=1;
+      var row=document.createElement("div");row.className="item "+e.type;if(!first&&!seen[e.id])row.classList.add("pop");
+      var ic=document.createElement("span");ic.className="bub";ic.textContent=ICON[e.type]||"•";
+      var mid=document.createElement("div");
+      var a=document.createElement("b");a.textContent=describe(e);
+      var b=document.createElement("div");b.className="t";b.textContent=fmt(e.at)+(e.note?" · "+e.note:"");
+      mid.appendChild(a);mid.appendChild(b);
+      var x=document.createElement("button");x.className="x";x.textContent="Delete";
+      x.onclick=function(){
+        if(x.dataset.sure!=="1"){x.dataset.sure="1";x.textContent="Sure?";setTimeout(function(){x.dataset.sure="0";x.textContent="Delete"},3000);return}
+        db.doc("babylogs/"+e.id).delete().catch(function(){toast("Couldn’t delete. You may have view-only access.")});
+      };
+      row.appendChild(ic);row.appendChild(mid);row.appendChild(x);box.appendChild(row);
+    });
+    seen=now;
+  }
+
+  $("save").onclick=function(){
+    $("err").textContent="";
+    var d={type:tab,note:$("note").value.trim(),by:me&&me.id||null,created:Date.now()};
+    if(tab==="feed"){
+      d.at=new Date($("feedAt").value).getTime();d.kind=chipSel("feedKind");
+      if($("feedMl").value)d.oz=Number($("feedMl").value);
+      if($("feedMin").value)d.minutes=Number($("feedMin").value);
+    }else if(tab==="diaper"){
+      d.at=new Date($("diaperAt").value).getTime();d.kind=chipSel("diaperKind");
+    }else{
+      var s=new Date($("sleepStart").value).getTime(),e=new Date($("sleepEnd").value).getTime();
+      if(!(e>s)){$("err").textContent="Wake-up time must be after the time Dylan fell asleep.";return}
+      d.at=e;d.start=s;d.minutes=Math.round((e-s)/60000);
+    }
+    if(!d.at){$("err").textContent="Pick a time for this entry.";return}
+    $("save").disabled=true;var t=tab;
+    db.collection("babylogs").add(d).then(function(){
+      var r=document.querySelector('.act[data-t="'+t+'"]').getBoundingClientRect();
+      closeSheet();burst(r.left+r.width/2,r.top+30,BURST[t],10);toast(LABEL[t]+" saved");
+      $("note").value="";$("feedMl").value="";$("feedMin").value="";
+    }).catch(function(){
+      $("err").textContent="Couldn’t save. Ask the owner for contributor access.";
+    }).then(function(){$("save").disabled=false});
+  };
+
+  function setAvatar(id){
+    var b=$("avatar");b.textContent="";
+    if(id){var im=document.createElement("img");im.alt="Dylan";im.src="/_blob/"+id;b.appendChild(im)}
+    else{var s=document.createElement("span");s.textContent="👶";b.appendChild(s)}
+    if(assets){var c=document.createElement("span");c.className="cam";c.textContent="📷";b.appendChild(c)}
+  }
+  $("avatar").onclick=function(){
+    if(!assets)return;
+    var inp=document.createElement("input");inp.type="file";inp.accept="image/*";
+    inp.onchange=function(){
+      var f=inp.files&&inp.files[0];if(!f)return;
+      assets.upload(f).then(function(r){return db.doc("settings/baby").set(Object.assign({},settings,{photo:r.id}))}).then(function(){toast("Photo updated")}).catch(function(){toast("Couldn’t upload that photo")});
+    };
+    inp.click();
+  };
+
+  $("nowBtn").onclick=function(){openSheet("feed")};
+  $("gapChips").addEventListener("click",function(e){
+    var m=Number(e.target.dataset&&e.target.dataset.m);if(!m||!db)return;
+    settings.gapMin=m;markGap();updateNext();
+    db.doc("settings/baby").set(Object.assign({},settings,{gapMin:m})).then(function(){toast("Next feeding set to every "+dur(m))}).catch(function(){toast("Couldn’t save the interval. Ask the owner for contributor access.")});
+  });
+  function startApp(){
+    if(started)return;started=true;
+    $("gate").classList.add("hide");$("app").classList.remove("hide");
+    paintSky();
+    var timer=setTimeout(function(){$("list").textContent="Still loading… check your connection."},10000);
+    db.collection("babylogs").orderBy("at","desc").limit(300).onSnapshot(function(snap){
+      clearTimeout(timer);
+      entries=snap.docs.map(function(d){var x=d.data()||{};x.id=d.id;return x});
+      render();
+    },function(){clearTimeout(timer);$("list").textContent="Couldn’t load entries."});
+    db.doc("settings/baby").onSnapshot(function(s){var d=(s.exists&&s.data())||{};settings=Object.assign({gapMin:120},d);setAvatar(d.photo||null);markGap();updateNext()},function(){});
+    setInterval(since,30000);
+  }
+  $("enter").onclick=function(e){burst(e.clientX,e.clientY,["⭐","🌙","✨"],8);startApp()};
+
+  var gt=setTimeout(function(){if(!db)$("gateMsg").textContent="Sign in to Claude to open Dylan’s log, then reload."},8000);
+  Promise.all([claude.use("db"),claude.use("user"),claude.use("assets")]).then(function(r){
+    clearTimeout(gt);db=r[0];assets=r[2];setAvatar(null);
+    if(!db){$("gateMsg").textContent="Sign in to Claude to open Dylan’s log, then reload.";return}
+    return (r[1]?r[1].me():Promise.resolve(null)).then(function(v){
+      me=v;$("gateMsg").textContent=me&&me.name?"Welcome back, "+me.name.split(" ")[0]+". Dylan’s asleep.":"Welcome. Dylan’s asleep.";
+      $("enter").classList.remove("hide");
+    });
+  }).catch(function(){$("gateMsg").textContent="Couldn’t connect. Please reload."});
+})();
+</script>
+</body>
+</html>
