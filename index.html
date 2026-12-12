@@ -187,7 +187,7 @@ input{width:100%;padding:11px 12px;border-radius:12px;border:2px solid var(--lin
     <h2 style="margin-top:0">Dylan’s log</h2>
     <p id="gateMsg">Checking sign-in…</p>
     <button id="enter" class="big hide">Open Dylan’s log</button>
-    <div id="help" class="hide"><a class="big" href="https://claude.ai/login" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none">Sign in to Claude</a> <button class="big" id="reload" style="margin-left:8px">Reload</button></div>
+    <div id="help" class="hide"><a class="big" href="https://claude.ai/login" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none">Sign in to Claude</a> <button class="big" id="reload" style="margin-left:8px">Reload</button><div style="margin-top:14px"><button class="big" id="local" style="background:var(--feed);color:#fff">Use on this phone only</button><p class="msg" style="font-size:.8rem;margin:8px 0 0">Works without signing in. Entries are saved on this device only and won’t sync to other phones.</p></div></div>
   </section>
 
   <section id="app" class="hide">
@@ -206,7 +206,7 @@ input{width:100%;padding:11px 12px;border-radius:12px;border:2px solid var(--lin
       <div class="list" id="list"><div class="empty">Loading…</div></div>
     </div>
   </section>
-<footer class="ver">Version 2.6 · updated Dec 13, 2026</footer>
+<footer class="ver">Version 2.8 · updated Dec 13, 2026</footer>
 </main>
 
 <div id="back"></div>
@@ -462,17 +462,39 @@ input{width:100%;padding:11px 12px;border-radius:12px;border:2px solid var(--lin
   }
   $("enter").onclick=function(e){burst(e.clientX,e.clientY,["⭐","🌙","✨"],8);startApp()};
 
-  function noDb(){
-    $("gateMsg").textContent="Dylan’s log opens only for people signed in to Claude with access. Sign in, then come back to this page and reload. If you were sent this link, ask the owner to invite you as a contributor.";
-    $("help").classList.remove("hide");$("reload").onclick=function(){location.reload()};
+  function localDb(){
+    var KEY="dylanlog-v1",mem=null,subs=[];
+    function load(){try{var s=localStorage.getItem(KEY);if(s)return JSON.parse(s)}catch(e){}return mem||{logs:{},settings:{}}}
+    function save(o){mem=o;try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+    function emit(){subs.forEach(function(f){f()})}
+    function logsSnap(){var o=load();return {docs:Object.keys(o.logs).map(function(id){var d=o.logs[id];return {id:id,data:function(){return d}}}).sort(function(a,b){return b.data().at-a.data().at}).slice(0,300)}}
+    function sub(f){subs.push(f);f();return function(){subs=subs.filter(function(x){return x!==f})}}
+    return {
+      collection:function(){return {
+        orderBy:function(){return {limit:function(){return {onSnapshot:function(next){return sub(function(){next(logsSnap())})}}}}},
+        add:function(d){var o=load(),id="l"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);o.logs[id]=d;save(o);emit();return Promise.resolve({id:id})}
+      }},
+      doc:function(p){
+        var id=p.split("/")[1];
+        if(p.indexOf("babylogs/")===0)return {delete:function(){var o=load();delete o.logs[id];save(o);emit();return Promise.resolve()}};
+        return {onSnapshot:function(next){return sub(function(){var s=load().settings||{};next({exists:true,data:function(){return s}})})},set:function(d){var o=load();o.settings=d;save(o);emit();return Promise.resolve()}};
+      }
+    };
   }
-  var gt=setTimeout(function(){if(!db)noDb()},8000);
-  Promise.all([claude.use("db"),claude.use("user"),claude.use("assets")]).then(function(r){
+  function useLocal(){db=localDb();assets=null;$("help").classList.add("hide");$("gateMsg").textContent="Using this phone only.";document.querySelector(".ver").textContent+=" · this phone only";startApp()}
+  function noDb(d){
+    $("gateMsg").textContent="Dylan’s log opens only for people signed in to Claude with access. Sign in, then come back to this page and reload. If you were sent this link, ask the owner to invite you as a contributor."+(d?" ["+d+"]":"");
+    $("help").classList.remove("hide");$("reload").onclick=function(){location.reload()};$("local").onclick=useLocal;
+  }
+  var gt=setTimeout(function(){if(!db)$("gateMsg").textContent="Still connecting to Dylan’s log…"},8000);
+  var cu=function(n){try{return Promise.resolve(claude.use(n)).catch(function(){return null})}catch(e){return Promise.resolve(null)}};
+  var ready=function(n){return Promise.race([cu(n),new Promise(function(res){setTimeout(function(){res(null)},n==="db"?20000:6000)})])};
+  Promise.all([ready("db"),ready("user"),ready("assets")]).then(function(r){
     clearTimeout(gt);db=r[0];assets=r[2];setAvatar(null);
-    if(!db){noDb();return}
+    if(!db){noDb("user "+(r[1]?"ok":"none")+", assets "+(r[2]?"ok":"none"));return}
     return (r[1]?r[1].me():Promise.resolve(null)).then(function(v){
       me=v;$("gateMsg").textContent=me&&me.name?"Welcome back, "+me.name.split(" ")[0]+". Dylan’s asleep.":"Welcome. Dylan’s asleep.";
-      $("enter").classList.remove("hide");
+      $("enter").classList.remove("hide");$("help").classList.add("hide");
     });
   }).catch(function(){$("gateMsg").textContent="Couldn’t connect. Please reload."});
 })();
