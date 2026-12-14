@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <title>Dylan’s Log – Newborn Tracker</title>
-<meta name="claude:search" content="A dreamy newborn tracker for a baby named Dylan with an animated sleeping-baby scene under a twinkling sky. The sky scene follows Philippine time, showing a starry night, sunrise, bright day and sunset, with Dylan asleep at night and awake by day. A countdown ring shows when the next feeding is due, based on a chosen interval such as every 2 hours. Parents log feeds, sleep and diaper changes in a slide-up sheet, see time since the last one, and browse history. Looks like a soft nursery night-sky baby journal app.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@500;700;800&display=swap">
 <style>
@@ -122,9 +121,9 @@ h2{font-size:1.2rem;margin:26px 0 10px}
 /* sheet */
 #back{position:fixed;inset:0;background:rgba(10,8,40,.55);opacity:0;pointer-events:none;transition:.25s;z-index:30}
 #back.on{opacity:1;pointer-events:auto}
-#sheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:520px;max-height:92vh;max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;background:var(--card);border-radius:28px 28px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.9,.25,1);z-index:40;border-top:5px solid var(--c)}
-#sheet.on{transform:none}
-#sheet h3{margin:0 0 6px;font-family:Fredoka,sans-serif;font-size:1.3rem}
+#sheet,.sh{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:520px;max-height:92vh;max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;background:var(--card);border-radius:28px 28px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.9,.25,1);z-index:40;border-top:5px solid var(--c)}
+#sheet.on,.sh.on{transform:none}
+#sheet h3,.sh h3{margin:0 0 6px;font-family:Fredoka,sans-serif;font-size:1.3rem}
 label{display:block;font-size:.8rem;font-weight:800;color:var(--mute);margin:12px 0 5px}
 input{width:100%;padding:11px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-weight:700}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -134,15 +133,85 @@ input{width:100%;padding:11px 12px;border-radius:12px;border:2px solid var(--lin
 .save{width:100%;margin-top:16px;background:var(--c);color:#fff;border-radius:16px;padding:14px;font-weight:800;font-size:1.05rem}
 .save:disabled{opacity:.6}
 .err{color:#e0566b;font-weight:700;font-size:.85rem;min-height:1.2em;margin-top:6px}
+.tp{display:grid;grid-template-columns:1.3fr .8fr .9fr .9fr auto;gap:6px}
+.tp select{width:100%;padding:10px 2px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font:inherit;font-weight:700;color:var(--ink)}
+.tp button{background:var(--accent);color:#2a2552;border-radius:12px;padding:0 10px;font-weight:800}
+#f-sleep .row{display:block}
+.duty{margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--card);border-radius:18px;padding:10px 14px;--c:var(--sleep)}
+.duty b{font-family:Fredoka,sans-serif}
+.duty small{width:100%;color:var(--mute);font-weight:700}
+.card2{background:var(--card);border-radius:22px;padding:14px;--c:var(--sleep)}
+.cap{margin:10px 0 2px;font-weight:800;font-size:.8rem;color:var(--mute)}
+.verdict{margin-top:8px;font-size:.9rem;font-weight:700}
+.verdict small{display:block;color:var(--mute);font-weight:600;margin-top:4px}
+.clockbig{font-family:Fredoka,sans-serif;font-size:2.6rem;text-align:center;color:var(--sleep)}
+.hero svg{height:190px}
+.next{grid-template-columns:84px 1fr;padding:12px;gap:10px}
+.rwrap,.ring{width:84px;height:84px}
+.nt b{font-size:1.6rem}
+.next .big{margin-top:4px}
+.gap{display:flex;align-items:center;gap:8px;padding-top:8px}
+.gap small{margin:0;white-space:nowrap}
+.gap .chips{flex-wrap:nowrap;gap:4px;flex:1;justify-content:flex-end}
+.gap .chip{padding:5px 8px;font-size:.8rem}
+.actions{grid-template-columns:repeat(3,1fr);gap:8px}
+.act.feed{grid-column:auto}
+.act{padding:10px 4px}
+.act .ic{width:36px;height:36px}
+.duty{margin-top:10px;padding:8px 12px}
+.duty small{font-size:.72rem}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.qb{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;border-radius:20px;background:var(--card);color:var(--ink);font-family:Fredoka,sans-serif;font-size:1.05rem;font-weight:600;box-shadow:0 6px 16px rgba(40,30,100,.14);transition:transform .15s}
+.qb:active{transform:scale(.95)}
+.qb span{font-size:1.5rem;display:inline-block;animation:wob 3s ease-in-out infinite}
+.qb:nth-child(2) span{animation-delay:-1.5s}
+@keyframes wob{50%{transform:rotate(-12deg) scale(1.12)}}
+.last{text-align:center;color:var(--mute);font-weight:700;font-size:.8rem;margin:10px 0 0}
+#sheet::before,.sh::before{content:"";display:block;width:44px;height:5px;border-radius:9px;background:var(--line);margin:-6px auto 10px}
+.sh .list{padding:0;background:none}
+.sh .card2{padding:0}
+:root[data-duty="mommy"]{--bg:#fff1f5;--accent:#f0629a;--btn:#d6457a;--btnink:#fff;--pri:#e0558c;--blanket:#ffb3cd;--blanket2:#f78fb4}
+:root[data-duty="daddy"]{--bg:#eef5ff;--accent:#3b82f6;--btn:#2f6fe0;--btnink:#fff;--pri:#3b82f6;--blanket:#8fb8ff;--blanket2:#5d92f0}
+@media (prefers-color-scheme:dark){
+:root[data-duty="mommy"]:not([data-theme="light"]){--bg:#26121f;--card:#3a1c30;--line:rgba(255,190,215,.14);--accent:#ff9ec0;--btn:#ff9ec0;--btnink:#3a1030;--pri:#ff9ec0;--blanket:#ff9ec0;--blanket2:#f06a9f}
+:root[data-duty="daddy"]:not([data-theme="light"]){--bg:#0e1a2f;--card:#172a47;--line:rgba(170,205,255,.15);--accent:#7db4ff;--btn:#8cc0ff;--btnink:#0e2347;--pri:#7db4ff;--blanket:#6aa5f5;--blanket2:#4a86e0}}
+body{transition:background .6s}
+.duty{--c:var(--pri)}
+.decor{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.decor span{position:absolute;bottom:-24px;font-size:1.05rem;opacity:0;animation:upfloat linear infinite}
+@keyframes upfloat{0%{transform:translateY(0) rotate(0);opacity:0}15%{opacity:.85}100%{transform:translateY(-230px) rotate(25deg);opacity:0}}
+.shift{position:absolute;right:14px;top:50px;background:var(--btn);color:var(--btnink);border-radius:999px;padding:4px 11px;font-weight:800;font-size:.78rem;box-shadow:0 2px 8px rgba(0,0,0,.2)}
 .ver{text-align:center;color:var(--mute);font-size:.75rem;font-weight:700;padding:28px 16px 4px;opacity:.8}
 .hide{display:none!important}
+
+/* saving screen */
+#saving{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:rgba(19,17,43,.5);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .25s}
+#saving.on{opacity:1;pointer-events:auto}
+.sv{--c:var(--accent);position:relative;background:var(--card);border-radius:28px;padding:20px 30px 22px;text-align:center;min-width:230px;box-shadow:0 14px 40px rgba(20,10,60,.35);border-bottom:5px solid var(--c);transform:scale(.9);transition:transform .3s cubic-bezier(.2,1.4,.4,1)}
+#saving.on .sv{transform:none}
+.sv-art{position:relative;width:120px;height:120px;margin:0 auto 4px}
+.sv-art svg{width:100%;height:100%;overflow:visible}
+.sv-rock{transform-origin:60px 112px;animation:svrock 1.4s ease-in-out infinite}
+@keyframes svrock{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+.sv-art i{position:absolute;font-style:normal;font-size:1.1rem;opacity:0;animation:svup 2.4s ease-in infinite}
+.sv-art i:nth-of-type(1){left:2px;top:50px}
+.sv-art i:nth-of-type(2){right:4px;top:40px;animation-delay:.8s}
+.sv-art i:nth-of-type(3){left:50px;top:6px;animation-delay:1.6s}
+@keyframes svup{0%{opacity:0;transform:translateY(12px) scale(.6)}30%{opacity:1}100%{opacity:0;transform:translateY(-26px) scale(1.2) rotate(18deg)}}
+.sv b{display:block;font-family:Fredoka,sans-serif;font-size:1.15rem}
+.sv .dots{display:flex;justify-content:center;gap:7px;margin-top:10px}
+.sv .dots span{width:10px;height:10px;border-radius:50%;background:var(--c);animation:svdot 1s ease-in-out infinite}
+.sv .dots span:nth-child(2){animation-delay:.15s}
+.sv .dots span:nth-child(3){animation-delay:.3s}
+@keyframes svdot{0%,80%,100%{transform:translateY(0);opacity:.5}40%{transform:translateY(-9px);opacity:1}}
+
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <main>
   <header class="hero" id="hero">
-    <svg id="scene" viewBox="0 0 360 230" role="img" aria-label="Illustration of Dylan sleeping under a starry sky. Tap to wake him.">
+    <svg id="scene" preserveAspectRatio="xMidYMid slice" viewBox="0 0 360 230" role="img" aria-label="Illustration of Dylan sleeping under a starry sky. Tap to wake him.">
       <defs>
         <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky1)"/><stop offset=".6" style="stop-color:var(--sky2)"/><stop offset="1" style="stop-color:var(--sky3)"/></linearGradient>
         <clipPath id="cp"><rect width="360" height="230"/></clipPath>
@@ -180,14 +249,23 @@ input{width:100%;padding:11px 12px;border-radius:12px;border:2px solid var(--lin
       <div><h1>Dylan</h1><p id="greet">Sweet dreams</p></div>
     </div>
     <div class="hint">Tap Dylan to say hi</div>
+    <div class="decor" id="decor"></div><div class="shift" id="shift"></div>
     <button class="clk" id="clk" aria-label="Philippine time. Tap to preview the day"></button>
   </header>
 
   <section id="gate" class="gate">
     <h2 style="margin-top:0">Dylan’s log</h2>
-    <p id="gateMsg">Checking sign-in…</p>
+    <p id="gateMsg">Connecting to Dylan’s log…</p>
+    <div id="login" class="hide" style="max-width:320px;margin:0 auto;text-align:left">
+      <label for="lgUser">Username</label>
+      <input id="lgUser" autocomplete="username" autocapitalize="none" autocorrect="off">
+      <label for="lgPass">Password</label>
+      <input id="lgPass" type="password" autocomplete="current-password">
+      <button id="lgBtn" class="big" style="width:100%;margin-top:16px">Sign in</button>
+      <div class="err" id="lgErr" role="alert"></div>
+    </div>
     <button id="enter" class="big hide">Open Dylan’s log</button>
-    <div id="help" class="hide"><a class="big" href="https://claude.ai/login" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none">Sign in to Claude</a> <button class="big" id="reload" style="margin-left:8px">Reload</button><div style="margin-top:14px"><button class="big" id="local" style="background:var(--feed);color:#fff">Use on this phone only</button><p class="msg" style="font-size:.8rem;margin:8px 0 0">Works without signing in. Entries are saved on this device only and won’t sync to other phones.</p></div></div>
+    <div id="help" class="hide"><button class="big" id="reload">Reload</button><div style="margin-top:14px"><button class="big" id="local" style="background:var(--feed);color:#fff">Use on this phone only</button><p class="msg" style="font-size:.8rem;margin:8px 0 0">Works without the Google Sheet. Entries are saved on this device only and won’t sync to other phones.</p></div></div>
   </section>
 
   <section id="app" class="hide">
@@ -197,16 +275,20 @@ input{width:100%;padding:11px 12px;border-radius:12px;border:2px solid var(--lin
         <div class="nt"><small>Next feeding around</small><b id="nTime">—</b><span class="left" id="nLeft">Log Dylan’s first feed to start the clock</span><button class="big" id="nowBtn">Log a feed</button></div>
         <div class="gap"><small>Feed Dylan about every</small><div class="chips" id="gapChips"><button class="chip" data-m="90">1½ h</button><button class="chip on" data-m="120">2 h</button><button class="chip" data-m="150">2½ h</button><button class="chip" data-m="180">3 h</button></div></div>
       </div>
+      <div class="duty"><b>On duty now</b><div class="chips" id="dutyChips"><button class="chip" data-d="mommy">👩 Mommy</button><button class="chip" data-d="daddy">👨 Daddy</button></div><small id="dutyTally"></small></div>
       <div class="actions">
         <button class="act feed" data-t="feed"><svg class="ic" viewBox="0 0 48 48"><rect x="15" y="17" width="18" height="26" rx="6" fill="var(--c)"/><rect x="15" y="25" width="18" height="6" fill="#fff" opacity=".5"/><rect x="13" y="12" width="22" height="7" rx="3" fill="var(--ink)" opacity=".85"/><path d="M20 12c0-6 8-6 8 0z" fill="#ffd7a8"/></svg><b>Feed</b><span class="n" id="nFeed">0</span><small id="lFeed">&nbsp;</small></button>
         <button class="act sleep" data-t="sleep"><svg class="ic" viewBox="0 0 48 48"><path d="M32 6a18 18 0 1 0 10 30A14 14 0 0 1 32 6z" fill="var(--c)"/><circle cx="38" cy="14" r="2" fill="var(--c)"/><circle cx="43" cy="22" r="1.5" fill="var(--c)"/></svg><b>Sleep</b><span class="n" id="nSleep">0m</span><small id="lSleep">&nbsp;</small></button>
         <button class="act diaper" data-t="diaper"><svg class="ic" viewBox="0 0 48 48"><path d="M6 14h36v10c0 10-8 18-18 18S6 34 6 24z" fill="var(--c)"/><path d="M6 14h36v6H6z" fill="#fff" opacity=".45"/><circle cx="24" cy="30" r="3.5" fill="#fff" opacity=".8"/></svg><b>Diaper</b><span class="n" id="nDiaper">0</span><small id="lDiaper">&nbsp;</small></button>
       </div>
-      <h2>Recent</h2>
+      <div class="quick"><button class="qb" id="openTrends"><span>📈</span>Trends</button><button class="qb" id="openHist"><span>📖</span>History</button></div>
+      <p class="last" id="lastLine"></p>
+      <div class="card2"><div class="chips" id="trTabs"><button class="chip on" data-k="feeds">Feeds</button><button class="chip" data-k="intake">Intake</button><button class="chip" data-k="sleep">Sleep</button><button class="chip" data-k="diaper">Diapers</button></div><div id="chart"></div><div class="verdict" id="verdict"></div></div>
+
       <div class="list" id="list"><div class="empty">Loading…</div></div>
     </div>
   </section>
-<footer class="ver">Version 2.8 · updated Dec 13, 2026</footer>
+<footer class="ver"><span id="verTxt">Version 3.6 · Google Sheets · Login</span><br><button id="logout" class="x hide" style="margin:8px 0 0">Sign out</button></footer>
 </main>
 
 <div id="back"></div>
@@ -215,10 +297,11 @@ input{width:100%;padding:11px 12px;border-radius:12px;border:2px solid var(--lin
   <div id="f-feed">
     <label>What kind?</label>
     <div class="chips" id="feedKind"><button class="chip on">Breast</button><button class="chip">Bottle</button><button class="chip">Pumped</button><button class="chip">Formula</button></div>
-    <div class="row"><div><label for="feedMl">Amount (oz)</label><input id="feedMl" type="number" min="0" step="0.25" inputmode="decimal" placeholder="optional"></div><div><label for="feedMin">Minutes</label><input id="feedMin" type="number" min="0" inputmode="numeric" placeholder="optional"></div></div>
+    <div id="sideBox"><label>Which side?</label><div class="chips" id="sideKind"><button class="chip on">Left</button><button class="chip">Right</button><button class="chip">Both</button></div><div class="row"><div id="mL"><label for="minL">Left (min)</label><input id="minL" type="number" min="0" inputmode="numeric" placeholder="optional"></div><div id="mR" class="hide"><label for="minR">Right (min)</label><input id="minR" type="number" min="0" inputmode="numeric" placeholder="optional"></div></div></div>
+    <div class="row" id="amtRow"><div><label for="feedMl">Amount (oz)</label><input id="feedMl" type="number" min="0" step="0.25" inputmode="decimal" placeholder="optional"></div><div><label for="feedMin">Minutes</label><input id="feedMin" type="number" min="0" inputmode="numeric" placeholder="optional"></div></div>
     <label for="feedAt">When</label><input id="feedAt" type="datetime-local">
   </div>
-  <div id="f-sleep" class="hide">
+  <div id="f-sleep" class="hide"><div id="sleepLive" class="hide"><div class="clockbig" id="sleepClock">0m</div><p style="text-align:center;margin:0 0 8px;color:var(--mute)">Dylan has been sleeping since <b id="sleepSince"></b></p><button class="save" id="wakeBtn">☀️ He’s awake – save sleep</button></div><div id="sleepIdle"><button class="save" id="startSleep" style="margin-top:4px">🌙 Start sleep timer now</button><label>Or add a sleep that already happened</label></div>
     <div class="row"><div><label for="sleepStart">Fell asleep</label><input id="sleepStart" type="datetime-local"></div><div><label for="sleepEnd">Woke up</label><input id="sleepEnd" type="datetime-local"></div></div>
   </div>
   <div id="f-diaper" class="hide">
@@ -226,14 +309,41 @@ input{width:100%;padding:11px 12px;border-radius:12px;border:2px solid var(--lin
     <div class="chips" id="diaperKind"><button class="chip on">Wet</button><button class="chip">Dirty</button><button class="chip">Wet + dirty</button><button class="chip">Dry</button></div>
     <label for="diaperAt">When</label><input id="diaperAt" type="datetime-local">
   </div>
+  <label>Who’s doing it?</label><div class="chips" id="whoKind"><button class="chip on">👩 Mommy</button><button class="chip">👨 Daddy</button></div>
   <label for="note">Note</label><input id="note" type="text" maxlength="140" placeholder="optional">
   <button class="save" id="save">Save feed</button>
   <div class="err" id="err" role="alert"></div>
+</div>
+<div class="sh" id="trendsSheet" style="--c:var(--sleep)"><h3>Dylan’s trends 📈</h3><div id="trendsSlot"></div><button class="save" data-close>Close</button></div>
+<div class="sh" id="histSheet" style="--c:var(--feed)"><h3>History 📖</h3><div id="histSlot"></div><button class="save" data-close>Close</button></div>
+
+<div id="saving" role="status" aria-live="polite">
+  <div class="sv" id="svBox">
+    <div class="sv-art">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <g class="sv-rock">
+          <circle cx="60" cy="62" r="34" fill="#f7cfae"/>
+          <path d="M52 30c4-9 16-11 22-3-8-1-15 0-22 3z" fill="none" stroke="#7a5240" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="42" cy="72" r="6" fill="#ff9fb0" opacity=".55"/><circle cx="78" cy="72" r="6" fill="#ff9fb0" opacity=".55"/>
+          <g fill="none" stroke="#5a3a2e" stroke-width="3" stroke-linecap="round"><path d="M44 62q6 6 12 0"/><path d="M64 62q6 6 12 0"/></g>
+          <path d="M54 78q6 5 12 0" fill="none" stroke="#c0605f" stroke-width="3" stroke-linecap="round"/>
+          <path d="M18 120c0-26 18-40 42-40s42 14 42 40z" fill="var(--blanket)"/>
+          <path d="M30 104c14 6 46 6 60 0" fill="none" stroke="var(--blanket2)" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+        </g>
+      </svg>
+      <i>✨</i><i>⭐</i><i>💛</i>
+    </div>
+    <b id="svMsg">Saving…</b>
+    <div class="dots"><span></span><span></span><span></span></div>
+  </div>
 </div>
 <div id="toast"></div>
 
 <script>
 (function(){
+  // Your Google Apps Script web app URL (the database)
+  var SHEETS_URL="https://script.google.com/macros/s/AKfycbwub9KcchrRXYhyMitaQjzsANiovVUn482nlUXA-gST-7t2gDxflGSQdiZeJ7F18GTq/exec";
+
   var ICON={feed:"🍼",sleep:"😴",diaper:"🧷"};
   var LABEL={feed:"Feed",sleep:"Sleep",diaper:"Diaper"};
   var BURST={feed:["🍼","💛","✨"],sleep:["🌙","⭐","💤"],diaper:["💧","💚","✨"]};
@@ -241,7 +351,7 @@ input{width:100%;padding:11px 12px;border-radius:12px;border:2px solid var(--lin
   var $=function(id){return document.getElementById(id)};
   function pad(n){return String(n).padStart(2,"0")}
   function toLocal(ms){var d=new Date(ms);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+"T"+pad(d.getHours())+":"+pad(d.getMinutes())}
-  function fmt(ms){return new Date(ms).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}
+  function fmt(ms){return new Date(ms).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit",hour12:true})}
   function dur(min){min=Math.round(min);var h=Math.floor(min/60),m=min%60;return h?h+"h "+m+"m":m+"m"}
   function ago(ms){var m=Math.floor((Date.now()-ms)/60000);if(m<1)return "just now";if(m<60)return m+"m ago";var h=Math.floor(m/60);if(h<24)return h+"h "+(m%60)+"m ago";return Math.floor(h/24)+"d ago"}
 
@@ -271,6 +381,19 @@ input{width:100%;padding:11px 12px;border-radius:12px;border:2px solid var(--lin
     }
   }
   function toast(t){var el=$("toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(function(){el.classList.remove("on")},2200)}
+
+  // cute saving screen
+  var svT=0,SVMSG={feed:["Writing down Dylan’s feed…","Yum! Saving his feed…","Full tummy noted…"],sleep:["Saving Dylan’s sweet dreams…","Writing down his nap…","Logging the zzz’s…"],diaper:["Saving the diaper news…","Fresh diaper, fresh log…","Writing it in the book…"]};
+  function showSaving(t){
+    var m=t==="login"?["Logging in…","Opening Dylan’s log…"]:(SVMSG[t]||["Saving…"]);
+    $("svMsg").textContent=m[Math.floor(Math.random()*m.length)];
+    $("svBox").style.setProperty("--c",t==="login"?"var(--accent)":"var(--"+t+")");
+    svT=Date.now();$("saving").classList.add("on");
+  }
+  function hideSaving(){
+    var w=Math.max(0,900-(Date.now()-svT));
+    return new Promise(function(res){setTimeout(function(){$("saving").classList.remove("on");res()},w)});
+  }
 
   // sky follows Philippine time (Asia/Manila)
   var dayNow=false,preview=0,pvT=null;
@@ -302,7 +425,7 @@ input{width:100%;padding:11px 12px;border-radius:12px;border:2px solid var(--lin
     var f=Math.min(1,y/230);
     cut.setAttribute("fill",f<.6?mix(s1,s2,f/.6):mix(s2,s3,(f-.6)/.4));cut.setAttribute("opacity",moon?1:0);
     dayNow=nf<.5;
-    $("scene").classList.toggle("awake",dayNow);
+    $("scene").classList.toggle("awake",dayNow&&!settings.sleepStart);
     var hh=Math.floor(h),mm=Math.floor((h-hh)*60);
     var em=nf>.7?"🌙":h<7?"🌅":(h>=17.5&&h<19.5)?"🌇":"☀️";
     $("clk").textContent=em+" "+((hh%12)||12)+":"+(mm<10?"0":"")+mm+" "+(hh>=12?"PM":"AM")+(preview?" · preview":" · PH");
@@ -312,12 +435,10 @@ input{width:100%;padding:11px 12px;border-radius:12px;border:2px solid var(--lin
   paintSky();setInterval(paintSky,60000);
 
   // tap baby
-  var hr=new Date().getHours();
-  
   $("scene").addEventListener("click",function(e){
     var s=$("scene");s.classList.add("awake");
     burst(e.clientX,e.clientY,["💖","💛","✨","👶"],7);
-    clearTimeout(s.t);s.t=setTimeout(function(){if(!dayNow)s.classList.remove("awake")},1800);
+    clearTimeout(s.t);s.t=setTimeout(function(){if(!dayNow||settings.sleepStart)s.classList.remove("awake")},1800);
   });
 
   // chips
@@ -334,17 +455,17 @@ input{width:100%;padding:11px 12px;border-radius:12px;border:2px solid var(--lin
   function openSheet(t){
     tab=t;$("sheet").style.setProperty("--c","var(--"+t+")");
     $("sTitle").textContent="Log a "+LABEL[t].toLowerCase();$("save").textContent="Save "+LABEL[t].toLowerCase();
-    ["feed","sleep","diaper"].forEach(function(k){$("f-"+k).classList.toggle("hide",k!==t)});
-    $("err").textContent="";resetTimes();
+    ["feed","sleep","diaper"].forEach(function(k){$("f-"+k).classList.toggle("hide",k!==t)});setWho(t==="feed"&&chipSel("feedKind")==="Breast"?"mommy":(settings.duty||"mommy"));sheetUI();
+    $("err").textContent="";resetTimes();["feedAt","diaperAt","sleepStart","sleepEnd"].forEach(function(i){$(i).sync&&$(i).sync()});
     $("sheet").classList.add("on");$("back").classList.add("on");
   }
-  function closeSheet(){$("sheet").classList.remove("on");$("back").classList.remove("on")}
+  function closeSheet(){document.querySelectorAll("#sheet,.sh").forEach(function(s){s.classList.remove("on")});$("back").classList.remove("on")}
   $("back").onclick=closeSheet;
   document.addEventListener("keydown",function(e){if(e.key==="Escape")closeSheet()});
   document.querySelectorAll(".act").forEach(function(b){b.onclick=function(){openSheet(b.dataset.t)}});
 
   function describe(e){
-    if(e.type==="feed"){var p=[e.kind||"Feed"];if(e.oz)p.push(e.oz+" oz");else if(e.ml)p.push((Math.round(e.ml/29.5735*10)/10)+" oz");if(e.minutes)p.push(e.minutes+" min");return p.join(", ")}
+    if(e.type==="feed"){var p=[e.kind||"Feed"];if(e.oz)p.push(e.oz+" oz");else if(e.ml)p.push((Math.round(e.ml/29.5735*10)/10)+" oz");if(e.side)p.push(e.side+(e.minutes?" · "+e.minutes+" min":""));else if(e.minutes)p.push(e.minutes+" min");return p.join(", ")}
     if(e.type==="sleep")return "Slept "+dur(e.minutes||0);
     return "Diaper: "+(e.kind||"").toLowerCase();
   }
@@ -355,7 +476,7 @@ input{width:100%;padding:11px 12px;border-radius:12px;border:2px solid var(--lin
     n.classList.remove("soon","late");
     if(!(lf>0)){$("nTime").textContent="—";$("nLeft").textContent="Log Dylan’s first feed to start the clock";p.style.strokeDashoffset=326.7;return}
     var due=lf+gap,diff=due-Date.now(),t=new Date(due);
-    var tm=t.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
+    var tm=t.toLocaleTimeString([],{hour:"numeric",minute:"2-digit",hour12:true});
     if(t.toDateString()!==new Date().toDateString())tm=t.toLocaleDateString([],{weekday:"short"})+" "+tm;
     $("nTime").textContent=tm;
     $("nLeft").textContent=diff>60000?"in "+dur(diff/60000):diff>-60000?"due now":"overdue by "+dur(-diff/60000);
@@ -366,7 +487,7 @@ input{width:100%;padding:11px 12px;border-radius:12px;border:2px solid var(--lin
   function since(){updateNext();
     ["feed","sleep","diaper"].forEach(function(t){
       var l="l"+t[0].toUpperCase()+t.slice(1);
-      $(l).textContent=last[t]>0?ago(last[t]):"none yet";
+      $(l).textContent=(t==="sleep"&&settings.sleepStart)?"😴 "+dur((Date.now()-settings.sleepStart)/60000)+" so far":last[t]>0?ago(last[t]):"none yet";
     });
   }
 
@@ -377,7 +498,7 @@ input{width:100%;padding:11px 12px;border-radius:12px;border:2px solid var(--lin
       if(e.at>last[e.type])last[e.type]=e.at;
       if(e.at>=s0){if(e.type==="feed")f++;else if(e.type==="diaper")di++;else if(e.type==="sleep")sl+=e.minutes||0}
     });
-    setText("nFeed",f);setText("nDiaper",di);setText("nSleep",dur(sl));since();
+    setText("nFeed",f);setText("nDiaper",di);setText("nSleep",dur(sl));since();drawTrends();var L=entries[0];$("lastLine").textContent=L?"Last: "+(ICON[L.type]||"")+" "+describe(L)+" · "+fmt(L.at):"";
 
     var box=$("list");box.textContent="";
     if(!entries.length){var m=document.createElement("div");m.className="empty";m.textContent="Nothing logged yet. Tap Feed, Sleep or Diaper to add Dylan’s first entry.";box.appendChild(m);seen={};return}
@@ -387,13 +508,13 @@ input{width:100%;padding:11px 12px;border-radius:12px;border:2px solid var(--lin
       var row=document.createElement("div");row.className="item "+e.type;if(!first&&!seen[e.id])row.classList.add("pop");
       var ic=document.createElement("span");ic.className="bub";ic.textContent=ICON[e.type]||"•";
       var mid=document.createElement("div");
-      var a=document.createElement("b");a.textContent=describe(e);
+      var a=document.createElement("b");a.textContent=describe(e)+(e.who?(e.who==="daddy"?" · 👨":" · 👩"):"");
       var b=document.createElement("div");b.className="t";b.textContent=fmt(e.at)+(e.note?" · "+e.note:"");
       mid.appendChild(a);mid.appendChild(b);
       var x=document.createElement("button");x.className="x";x.textContent="Delete";
       x.onclick=function(){
         if(x.dataset.sure!=="1"){x.dataset.sure="1";x.textContent="Sure?";setTimeout(function(){x.dataset.sure="0";x.textContent="Delete"},3000);return}
-        db.doc("babylogs/"+e.id).delete().catch(function(){toast("Couldn’t delete. You may have view-only access.")});
+        db.doc("babylogs/"+e.id).delete().catch(function(){toast("Couldn’t delete. Check your connection.")});
       };
       row.appendChild(ic);row.appendChild(mid);row.appendChild(x);box.appendChild(row);
     });
@@ -402,11 +523,11 @@ input{width:100%;padding:11px 12px;border-radius:12px;border:2px solid var(--lin
 
   $("save").onclick=function(){
     $("err").textContent="";
-    var d={type:tab,note:$("note").value.trim(),by:me&&me.id||null,created:Date.now()};
+    var d={type:tab,note:$("note").value.trim(),who:whoNow(),by:me&&me.id||null,created:Date.now()};
     if(tab==="feed"){
       d.at=new Date($("feedAt").value).getTime();d.kind=chipSel("feedKind");
-      if($("feedMl").value)d.oz=Number($("feedMl").value);
-      if($("feedMin").value)d.minutes=Number($("feedMin").value);
+      if(d.kind==="Breast"){var sd=chipSel("sideKind"),l=+$("minL").value||0,r=+$("minR").value||0,tot=sd==="Left"?l:sd==="Right"?r:l+r;d.side=sd;if(sd!=="Right"&&l)d.minL=l;if(sd!=="Left"&&r)d.minR=r;if(tot)d.minutes=tot}else if($("feedMl").value)d.oz=Number($("feedMl").value);
+      if(d.kind!=="Breast"&&$("feedMin").value)d.minutes=Number($("feedMin").value);
     }else if(tab==="diaper"){
       d.at=new Date($("diaperAt").value).getTime();d.kind=chipSel("diaperKind");
     }else{
@@ -416,36 +537,130 @@ input{width:100%;padding:11px 12px;border-radius:12px;border:2px solid var(--lin
     }
     if(!d.at){$("err").textContent="Pick a time for this entry.";return}
     $("save").disabled=true;var t=tab;
-    db.collection("babylogs").add(d).then(function(){
+    showSaving(t);
+    db.collection("babylogs").add(d).then(hideSaving).then(function(){
       var r=document.querySelector('.act[data-t="'+t+'"]').getBoundingClientRect();
       closeSheet();burst(r.left+r.width/2,r.top+30,BURST[t],10);toast(LABEL[t]+" saved");
-      $("note").value="";$("feedMl").value="";$("feedMin").value="";
+      $("note").value="";$("feedMl").value="";$("feedMin").value="";$("minL").value="";$("minR").value="";
     }).catch(function(){
-      $("err").textContent="Couldn’t save. Ask the owner for contributor access.";
+      $("saving").classList.remove("on");
+      $("err").textContent="Couldn’t save. Check your connection and try again.";
     }).then(function(){$("save").disabled=false});
   };
 
   function setAvatar(id){
     var b=$("avatar");b.textContent="";
-    if(id){var im=document.createElement("img");im.alt="Dylan";im.src="/_blob/"+id;b.appendChild(im)}
-    else{var s=document.createElement("span");s.textContent="👶";b.appendChild(s)}
-    if(assets){var c=document.createElement("span");c.className="cam";c.textContent="📷";b.appendChild(c)}
+    var s=document.createElement("span");s.textContent="👶";b.appendChild(s);
   }
-  $("avatar").onclick=function(){
-    if(!assets)return;
-    var inp=document.createElement("input");inp.type="file";inp.accept="image/*";
-    inp.onchange=function(){
-      var f=inp.files&&inp.files[0];if(!f)return;
-      assets.upload(f).then(function(r){return db.doc("settings/baby").set(Object.assign({},settings,{photo:r.id}))}).then(function(){toast("Photo updated")}).catch(function(){toast("Couldn’t upload that photo")});
-    };
-    inp.click();
-  };
 
   $("nowBtn").onclick=function(){openSheet("feed")};
+  function saveSet(p){settings=Object.assign({},settings,p);return db.doc("settings/baby").set(settings)}
+  function whoNow(){var c=document.querySelector("#whoKind .chip.on");return c&&c.textContent.indexOf("Daddy")>=0?"daddy":"mommy"}
+  function setWho(w){document.querySelectorAll("#whoKind .chip").forEach(function(c){c.classList.toggle("on",c.textContent.indexOf(w==="daddy"?"Daddy":"Mommy")>=0)})}
+  var lastTheme="";
+  function dutyUI(){
+    var d=settings.duty||"mommy";
+    document.querySelectorAll("#dutyChips .chip").forEach(function(c){c.classList.toggle("on",c.dataset.d===d)});
+    document.documentElement.setAttribute("data-duty",d);
+    $("shift").textContent=d==="daddy"?"👨 Daddy’s shift":"👩 Mommy’s shift";
+    if(lastTheme!==d){
+      lastTheme=d;var em=d==="daddy"?["⭐","🚀","💙","🧢","🌟"]:["💗","🌸","🎀","🦋","🤍"],box=$("decor");box.textContent="";
+      for(var i=0;i<9;i++){var s=document.createElement("span");s.textContent=em[i%em.length];s.style.left=((6+i*11)%96)+"%";s.style.animationDuration=(7+(i*1.7)%6)+"s";s.style.animationDelay=(-i*1.3)+"s";box.appendChild(s)}
+    }
+  }
+  function tickSleep(){var s=settings.sleepStart;if(!s)return;$("sleepClock").textContent=dur((Date.now()-s)/60000);$("sleepSince").textContent=fmt(s)}
+  function sheetUI(){
+    var br=chipSel("feedKind")==="Breast",sl=!!settings.sleepStart,sd=chipSel("sideKind");
+    $("sideBox").classList.toggle("hide",!br);$("amtRow").classList.toggle("hide",br);
+    $("mL").classList.toggle("hide",sd==="Right");$("mR").classList.toggle("hide",sd==="Left");
+    $("sleepLive").classList.toggle("hide",!sl);$("sleepIdle").classList.toggle("hide",sl);
+    $("f-sleep").querySelector(".row").classList.toggle("hide",sl);
+    $("save").classList.toggle("hide",tab==="sleep"&&sl);tickSleep();
+  }
+  function makeTP(inp){
+    var w=document.createElement("div");w.className="tp";
+    function sel(o){var s=document.createElement("select");o.forEach(function(x){var e=document.createElement("option");e.value=x[0];e.textContent=x[1];s.appendChild(e)});w.appendChild(s);return s}
+    var dy=sel([[0,"Today"],[1,"Yesterday"]]),hr=sel(Array.from({length:12},function(_,i){return [i+1,i+1]})),mn=sel(Array.from({length:60},function(_,i){return [i,(i<10?"0":"")+i]})),ap=sel([["AM","AM"],["PM","PM"]]);
+    var nb=document.createElement("button");nb.type="button";nb.textContent="Now";w.appendChild(nb);
+    function write(){var d=new Date();d.setDate(d.getDate()-(+dy.value));d.setHours((+hr.value%12)+(ap.value==="PM"?12:0),+mn.value,0,0);inp.value=toLocal(d.getTime())}
+    function read(){var d=new Date(inp.value||Date.now());dy.value=d.toDateString()===new Date().toDateString()?0:1;hr.value=(d.getHours()%12)||12;mn.value=d.getMinutes();ap.value=d.getHours()>=12?"PM":"AM"}
+    w.addEventListener("change",write);nb.onclick=function(){inp.value=toLocal(Date.now());read()};
+    inp.style.display="none";inp.parentNode.insertBefore(w,inp);inp.sync=read;read();
+  }
+  ["feedAt","diaperAt","sleepStart","sleepEnd"].forEach(function(i){makeTP($(i))});
+  ["sideKind","whoKind"].forEach(function(id){$(id).addEventListener("click",function(e){if(!e.target.classList.contains("chip"))return;$(id).querySelectorAll(".chip").forEach(function(c){c.classList.remove("on")});e.target.classList.add("on");sheetUI()})});
+  $("feedKind").addEventListener("click",function(e){if(!e.target.classList.contains("chip"))return;if(chipSel("feedKind")==="Breast")setWho("mommy");sheetUI()});
+  $("dutyChips").addEventListener("click",function(e){var d=e.target.dataset&&e.target.dataset.d;if(!d||!db)return;saveSet({duty:d}).then(function(){toast((d==="daddy"?"Daddy":"Mommy")+" is on duty")}).catch(function(){toast("Couldn’t switch duty")});burst(e.clientX,e.clientY,d==="daddy"?["💙","⭐","🚀"]:["💗","🌸","🎀"],10);dutyUI()});
+  $("startSleep").onclick=function(){saveSet({sleepStart:Date.now(),sleepWho:whoNow()}).then(function(){closeSheet();toast("Sleep timer started 🌙");paintSky();since()}).catch(function(){toast("Couldn’t start the timer")})};
+  $("wakeBtn").onclick=function(){
+    var s=settings.sleepStart;if(!s||!db)return;var n=Date.now(),m=Math.max(1,Math.round((n-s)/60000));
+    showSaving("sleep");
+    db.collection("babylogs").add({type:"sleep",start:s,at:n,minutes:m,who:settings.sleepWho||"mommy",note:$("note").value.trim(),by:me&&me.id||null,created:n}).then(function(){return saveSet({sleepStart:null})}).then(hideSaving).then(function(){closeSheet();toast("Slept "+dur(m));$("note").value="";paintSky();since()}).catch(function(){$("saving").classList.remove("on");toast("Couldn’t save sleep")});
+  };
+  setInterval(tickSleep,15000);
+  var trTab="feeds";
+  function dayData(){
+    var o=[];for(var i=6;i>=0;i--){var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);o.push({t:d.getTime(),lab:d.toLocaleDateString([],{weekday:"short"}).slice(0,3),feeds:0,oz:0,bmin:0,sleep:0,wet:0,dirty:0,mom:0,dad:0})}
+    entries.forEach(function(e){
+      var j=-1;o.forEach(function(x,i){if(e.at>=x.t)j=i});if(j<0)return;var x=o[j],k=(e.kind||"").toLowerCase();
+      if(e.type==="feed"){x.feeds++;if(k==="breast")x.bmin+=e.minutes||0;else x.oz+=e.oz||(e.ml?e.ml/29.5735:0)}
+      else if(e.type==="sleep")x.sleep+=(e.minutes||0)/60;
+      else{if(k.indexOf("wet")>=0)x.wet++;if(k.indexOf("dirty")>=0)x.dirty++}
+      if(e.who){if(e.who==="daddy")x.dad++;else x.mom++}
+    });
+    return o;
+  }
+  function bars(vals,labs,max,band,col){
+    var W=320,H=150,pl=26,pb=22,pt=10,iw=W-pl-6,ih=H-pb-pt,bw=iw/vals.length;
+    function y(v){return pt+ih-ih*Math.min(v,max)/max}
+    var s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img">';
+    if(band)s+='<rect x="'+pl+'" y="'+y(band[1])+'" width="'+iw+'" height="'+(y(band[0])-y(band[1]))+'" fill="'+col+'" opacity=".16"/>';
+    [0,.5,1].forEach(function(f){var v=max*f;s+='<line x1="'+pl+'" x2="'+(W-6)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--line)"/><text x="'+(pl-4)+'" y="'+(y(v)+3)+'" font-size="9" text-anchor="end" fill="var(--mute)">'+Math.round(v)+'</text>'});
+    vals.forEach(function(v,i){
+      var x=pl+i*bw+bw*.18,h=ih*Math.min(v,max)/max,cx=x+bw*.32;
+      s+='<rect x="'+x+'" y="'+(pt+ih-h)+'" width="'+bw*.64+'" height="'+h+'" rx="5" fill="'+col+'"><animate attributeName="height" from="0" to="'+h+'" dur=".6s"/><animate attributeName="y" from="'+(pt+ih)+'" to="'+(pt+ih-h)+'" dur=".6s"/></rect>';
+      if(v>0)s+='<text x="'+cx+'" y="'+(pt+ih-h-3)+'" font-size="9" font-weight="800" text-anchor="middle" fill="var(--ink)">'+Math.round(v*10)/10+'</text>';
+      s+='<text x="'+cx+'" y="'+(H-6)+'" font-size="9" text-anchor="middle" fill="var(--mute)">'+labs[i]+'</text>';
+    });
+    return s+'</svg>';
+  }
+  function drawTrends(){
+    var D=dayData(),k=trTab,labs=D.map(function(d){return d.lab}),t=D[6],h="",v="";
+    var full=D.slice(0,6).filter(function(d){return d.feeds||d.sleep||d.wet||d.dirty});
+    function av(f){return full.length?full.reduce(function(a,d){return a+d[f]},0)/full.length:null}
+    function r(n){return Math.round(n*10)/10}
+    function col(f){return D.map(function(d){return r(d[f])})}
+    function mx(a,b){return Math.max(b||0,Math.ceil(Math.max.apply(null,a)*1.15)||4)}
+    var F=col("feeds"),S=col("sleep"),W=col("wet"),O=col("oz"),B=col("bmin"),a;
+    var none="Log a few full days and I’ll compare Dylan with the usual range.";
+    if(k==="feeds"){
+      a=av("feeds");h='<p class="cap">Feeds per day · shaded = usual 8–12</p>'+bars(F,labs,mx(F,12),[8,12],"var(--feed)");
+      v=a==null?none:a>=8&&a<=12?"Averaging "+r(a)+" feeds a day, within the usual 8–12 for a newborn. ✅":a<8?"Averaging "+r(a)+" feeds a day, a bit under the usual 8–12. Newborns generally shouldn’t go more than about 3–4 hours between feeds.":"Averaging "+r(a)+" feeds a day, above the usual 8–12. That’s common during growth spurts and cluster feeding.";
+    }else if(k==="sleep"){
+      a=av("sleep");h='<p class="cap">Hours of sleep per day · shaded = usual 14–17</p>'+bars(S,labs,mx(S,17),[14,17],"var(--sleep)");
+      v=a==null?none:a>=14&&a<=17?"Averaging "+r(a)+" hours of sleep a day, within the usual 14–17 for a newborn. ✅":a<14?"Averaging "+r(a)+" hours, under the usual 14–17. Babies vary, so mention it at your next checkup if he seems unusually fussy or hard to settle.":"Averaging "+r(a)+" hours, above 17. Many newborns sleep this much; just make sure he wakes to feed at least every 3–4 hours.";
+    }else if(k==="diaper"){
+      a=av("wet");var b=av("dirty");h='<p class="cap">Wet diapers per day · shaded = 6 or more</p>'+bars(W,labs,mx(W,10),[6,10],"var(--diaper)");
+      v=a==null?none:(a>=6?"Averaging "+r(a)+" wet diapers a day. Six or more is a good sign he’s getting enough milk. ✅":"Averaging "+r(a)+" wet diapers a day. After the first week, fewer than 6 can mean he isn’t getting enough milk, so call your pediatrician.")+" Dirty diapers average "+r(b)+" a day (usually 3 or more early on).";
+    }else{
+      a=av("oz");var m=av("bmin");h='<p class="cap">Bottle milk per day (oz)</p>'+bars(O,labs,mx(O,0),null,"var(--feed)")+'<p class="cap">Nursing per day (minutes)</p>'+bars(B,labs,mx(B,0),null,"var(--sleep)");
+      v=a==null?none:"Bottle milk averages "+r(a)+" oz a day plus about "+Math.round(m)+" min of nursing. Nursing isn’t measured in oz, so this shows only part of his intake. A common guide for formula-fed newborns is about 2–3 oz every 2–3 hours.";
+    }
+    $("chart").innerHTML=h;
+    $("verdict").innerHTML=v+"<small>A guide based on typical newborn ranges, not medical advice. Call your pediatrician if you’re worried.</small>";
+    $("dutyTally").textContent=(t.mom||t.dad)?"Today’s entries: 👩 "+t.mom+" · 👨 "+t.dad:"";
+  }
+  $("trendsSlot").appendChild(document.querySelector(".card2"));$("histSlot").appendChild($("list"));
+  function openPanel(id){closeSheet();$(id).classList.add("on");$("back").classList.add("on")}
+  $("openTrends").onclick=function(){drawTrends();openPanel("trendsSheet")};
+  $("openHist").onclick=function(){openPanel("histSheet")};
+  document.querySelectorAll("[data-close]").forEach(function(b){b.onclick=closeSheet});
+  $("trTabs").addEventListener("click",function(e){var k=e.target.dataset&&e.target.dataset.k;if(!k)return;trTab=k;document.querySelectorAll("#trTabs .chip").forEach(function(c){c.classList.toggle("on",c===e.target)});drawTrends()});
+  dutyUI();
   $("gapChips").addEventListener("click",function(e){
     var m=Number(e.target.dataset&&e.target.dataset.m);if(!m||!db)return;
     settings.gapMin=m;markGap();updateNext();
-    db.doc("settings/baby").set(Object.assign({},settings,{gapMin:m})).then(function(){toast("Next feeding set to every "+dur(m))}).catch(function(){toast("Couldn’t save the interval. Ask the owner for contributor access.")});
+    db.doc("settings/baby").set(Object.assign({},settings,{gapMin:m})).then(function(){toast("Next feeding set to every "+dur(m))}).catch(function(){toast("Couldn’t save the interval. Check your connection.")});
   });
   function startApp(){
     if(started)return;started=true;
@@ -457,11 +672,79 @@ input{width:100%;padding:11px 12px;border-radius:12px;border:2px solid var(--lin
       entries=snap.docs.map(function(d){var x=d.data()||{};x.id=d.id;return x});
       render();
     },function(){clearTimeout(timer);$("list").textContent="Couldn’t load entries."});
-    db.doc("settings/baby").onSnapshot(function(s){var d=(s.exists&&s.data())||{};settings=Object.assign({gapMin:120},d);setAvatar(d.photo||null);markGap();updateNext()},function(){});
+    db.doc("settings/baby").onSnapshot(function(s){var d=(s.exists&&s.data())||{};settings=Object.assign({gapMin:120},d);
+      // auto-set On duty from the username (once per app open)
+      if(!startApp.auto){startApp.auto=1;var mid=me&&me.id;if((mid==="mommy"||mid==="daddy")&&settings.duty!==mid){settings.duty=mid;saveSet({duty:mid}).catch(function(){})}}
+      setAvatar(null);markGap();updateNext();paintSky();dutyUI();tickSleep();since()},function(){});
     setInterval(since,30000);
   }
   $("enter").onclick=function(e){burst(e.clientX,e.clientY,["⭐","🌙","✨"],8);startApp()};
 
+  // ---- Google Sheets database (via Apps Script, with login token) ----
+  function sheetsDb(URL){
+    var logs=[],cfg={},who=null,token=null,subs={logs:[],settings:[]},timer=null,busy=0,KEY="dylanlog-token";
+    try{token=localStorage.getItem(KEY)}catch(e){}
+    var api={
+      onAuthFail:null,
+      hasToken:function(){return !!token},
+      user:function(){return who},
+      login:function(u,p){
+        return fetch(URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"login",username:u,password:p})})
+          .then(function(r){return r.json()})
+          .then(function(j){
+            if(!j||!j.ok)throw new Error(j&&j.error||"server");
+            token=j.token;who=j.user;try{localStorage.setItem(KEY,token)}catch(e){}return j;
+          });
+      },
+      logout:function(){token=null;try{localStorage.removeItem(KEY)}catch(e){}location.reload()},
+      ping:fetchAll,
+      collection:function(){return {
+        orderBy:function(){return {limit:function(){return {onSnapshot:function(next){
+          poll();
+          var f=function(){next({docs:logs.map(function(d){return {id:d.id,data:function(){return d}}})})};
+          subs.logs.push(f);f();
+        }}}}},
+        add:function(d){return post({action:"add",data:d}).then(function(r){return pull().then(function(){return r})})}
+      }},
+      doc:function(p){
+        var id=p.split("/")[1];
+        if(p.indexOf("babylogs/")===0)return {delete:function(){return post({action:"delete",id:id}).then(pull)}};
+        return {
+          onSnapshot:function(next){
+            poll();
+            var f=function(){next({exists:true,data:function(){return cfg}})};
+            subs.settings.push(f);f();
+          },
+          set:function(d){cfg=d;return post({action:"settings",data:d}).then(pull)}
+        };
+      }
+    };
+    function post(body){
+      busy++;body.token=token;
+      // text/plain avoids a CORS preflight, which Apps Script doesn't support
+      return fetch(URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)})
+        .then(function(r){return r.json()})
+        .then(function(j){
+          busy--;
+          if(j&&j.error==="auth"){token=null;try{localStorage.removeItem(KEY)}catch(e){}if(api.onAuthFail)api.onAuthFail();throw new Error("auth")}
+          if(!j||j.ok===false)throw new Error("save failed");
+          return j;
+        },function(e){busy--;throw e});
+    }
+    function fetchAll(){
+      return post({action:"list"}).then(function(j){
+        if(!j.logs)throw new Error("bad response");
+        if(busy>0)return;
+        logs=j.logs;cfg=j.settings||{};who=j.user||who;
+        subs.logs.forEach(function(f){f()});subs.settings.forEach(function(f){f()});
+      });
+    }
+    function pull(){return fetchAll().catch(function(){})}
+    function poll(){if(!timer)timer=setInterval(pull,5000)}
+    return api;
+  }
+
+  // ---- This-phone-only fallback ----
   function localDb(){
     var KEY="dylanlog-v1",mem=null,subs=[];
     function load(){try{var s=localStorage.getItem(KEY);if(s)return JSON.parse(s)}catch(e){}return mem||{logs:{},settings:{}}}
@@ -481,22 +764,42 @@ input{width:100%;padding:11px 12px;border-radius:12px;border:2px solid var(--lin
       }
     };
   }
-  function useLocal(){db=localDb();assets=null;$("help").classList.add("hide");$("gateMsg").textContent="Using this phone only.";document.querySelector(".ver").textContent+=" · this phone only";startApp()}
-  function noDb(d){
-    $("gateMsg").textContent="Dylan’s log opens only for people signed in to Claude with access. Sign in, then come back to this page and reload. If you were sent this link, ask the owner to invite you as a contributor."+(d?" ["+d+"]":"");
+  function useLocal(){db=localDb();assets=null;$("help").classList.add("hide");$("login").classList.add("hide");$("gateMsg").textContent="Using this phone only.";$("verTxt").textContent+=" · this phone only";startApp()}
+  function noDb(){
+    $("gateMsg").textContent="Couldn’t reach Dylan’s Google Sheet. Check your internet, and make sure the Apps Script is deployed with access set to “Anyone”.";
     $("help").classList.remove("hide");$("reload").onclick=function(){location.reload()};$("local").onclick=useLocal;
   }
-  var gt=setTimeout(function(){if(!db)$("gateMsg").textContent="Still connecting to Dylan’s log…"},8000);
-  var cu=function(n){try{return Promise.resolve(claude.use(n)).catch(function(){return null})}catch(e){return Promise.resolve(null)}};
-  var ready=function(n){return Promise.race([cu(n),new Promise(function(res){setTimeout(function(){res(null)},n==="db"?20000:6000)})])};
-  Promise.all([ready("db"),ready("user"),ready("assets")]).then(function(r){
-    clearTimeout(gt);db=r[0];assets=r[2];setAvatar(null);
-    if(!db){noDb("user "+(r[1]?"ok":"none")+", assets "+(r[2]?"ok":"none"));return}
-    return (r[1]?r[1].me():Promise.resolve(null)).then(function(v){
-      me=v;$("gateMsg").textContent=me&&me.name?"Welcome back, "+me.name.split(" ")[0]+". Dylan’s asleep.":"Welcome. Dylan’s asleep.";
-      $("enter").classList.remove("hide");$("help").classList.add("hide");
-    });
-  }).catch(function(){$("gateMsg").textContent="Couldn’t connect. Please reload."});
+
+  // ---- Login ----
+  var sdb=sheetsDb(SHEETS_URL);
+  function ready(){
+    db=sdb;assets=null;me=sdb.user();setAvatar(null);paintSky();
+    $("login").classList.add("hide");$("help").classList.add("hide");
+    $("gateMsg").textContent="Welcome back"+(me&&me.name?", "+me.name:"")+". Dylan’s asleep.";
+    $("enter").classList.remove("hide");$("logout").classList.remove("hide");
+  }
+  function showLogin(){
+    $("gateMsg").textContent="Please sign in to see Dylan’s log.";
+    $("login").classList.remove("hide");
+  }
+  function doLogin(){
+    var u=$("lgUser").value.trim(),p=$("lgPass").value;$("lgErr").textContent="";
+    if(!u||!p){$("lgErr").textContent="Enter your username and password.";return}
+    $("lgBtn").disabled=true;
+    showSaving("login");
+    sdb.login(u,p).then(function(){return sdb.ping()}).then(hideSaving).then(ready).catch(function(e){
+      $("saving").classList.remove("on");
+      var m=e.message;
+      $("lgErr").textContent=m==="bad"?"Wrong username or password.":m==="locked"?"Too many tries. Please wait 15 minutes.":"Couldn’t connect. Check your internet and try again.";
+      $("lgPass").value="";
+    }).then(function(){$("lgBtn").disabled=false});
+  }
+  $("lgBtn").onclick=doLogin;
+  $("lgPass").addEventListener("keydown",function(e){if(e.key==="Enter")doLogin()});
+  $("logout").onclick=function(){sdb.logout()};
+  sdb.onAuthFail=function(){location.reload()};
+  if(sdb.hasToken())sdb.ping().then(ready).catch(function(e){if(e.message!=="auth")noDb()});
+  else showLogin();
 })();
 </script>
 </body>
