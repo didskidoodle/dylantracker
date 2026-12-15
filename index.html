@@ -40,7 +40,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .avatar .cam{position:absolute;right:-6px;bottom:-6px;background:var(--card);border-radius:50%;font-size:.8rem;width:22px;height:22px;display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 .head h1{margin:0;font-size:2rem;line-height:1}
 .head p{margin:2px 0 0;font-size:.85rem;font-weight:700;opacity:.9}
-.hint{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:.75rem;font-weight:700;color:#fff;opacity:.85}
+.hint{position:absolute;left:0;right:0;bottom:34px;text-align:center;font-size:.75rem;font-weight:700;color:#fff;opacity:.85}
 
 #hero .head{color:var(--headc,#fff);text-shadow:var(--heads,0 1px 10px rgba(30,20,80,.35))}
 #hero .hint{color:var(--headc,#fff)}
@@ -230,11 +230,21 @@ body{transition:background .6s}
 @keyframes sweat{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
 @keyframes cryp{50%{transform:scale(1.15) rotate(-3deg)}}
 @keyframes fussp{50%{transform:translateY(-3px);opacity:.75}}
-.sleepbar{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:rgba(30,25,90,.8);color:#fff;border-radius:999px;padding:8px 18px 8px 14px;box-shadow:0 6px 18px rgba(20,10,60,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:sbpulse 3s ease-in-out infinite;white-space:nowrap}
+.sleepbar{position:relative;display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin-top:-18px;background:linear-gradient(135deg,#4b3fb8,#7a6df0);color:#fff;border-radius:20px;padding:10px 16px;box-shadow:0 8px 24px rgba(40,30,100,.25);animation:sbpulse 3s ease-in-out infinite}
+.sleepbar:not(.hide)+.next{margin-top:10px}
 .sleepbar .sbt{display:flex;flex-direction:column;text-align:left;line-height:1.1}
 .sleepbar b{font-family:Fredoka,sans-serif;font-size:1.35rem;font-variant-numeric:tabular-nums}
 .sleepbar small{font-size:.68rem;opacity:.85;font-weight:700}
 @keyframes sbpulse{50%{box-shadow:0 6px 26px rgba(169,156,255,.75)}}
+.sel{width:100%;padding:11px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font:inherit;font-weight:700;color:var(--ink)}
+.sel.bad{border-color:#e0566b;animation:shakex .4s}
+@keyframes shakex{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#pop{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:rgba(19,17,43,.5);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .2s}
+#pop.on{opacity:1;pointer-events:auto}
+.pc{background:var(--card);border-radius:26px;padding:22px 26px;text-align:center;max-width:290px;box-shadow:0 14px 40px rgba(20,10,60,.35);border-bottom:5px solid var(--feed);transform:scale(.9);transition:transform .3s cubic-bezier(.2,1.4,.4,1)}
+#pop.on .pc{transform:none}
+.pe{font-size:2.6rem;animation:wob 1.6s ease-in-out infinite}
+.pc b{display:block;font-family:Fredoka,sans-serif;font-size:1.15rem;margin:6px 0 14px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -289,7 +299,6 @@ body{transition:background .6s}
       <div><h1>Dylan</h1><p id="greet">Sweet dreams</p></div>
     </div>
     <div class="hint" id="hint">Tap Dylan to say hi</div>
-    <button class="sleepbar hide" id="sleepBar" aria-label="Dylan is sleeping. Tap to open the sleep timer"><span style="font-size:1.5rem">😴</span><span class="sbt"><b id="sbTime">0m 00s</b><small>Sleeping · tap when he wakes</small></span></button>
     <div class="decor" id="decor"></div><div class="shift" id="shift"></div>
     <button class="clk" id="clk" aria-label="Philippine time. Tap to preview the day"></button>
   </header>
@@ -311,6 +320,7 @@ body{transition:background .6s}
 
   <section id="app" class="hide">
     <div class="sec">
+      <button class="sleepbar hide" id="sleepBar" aria-label="Dylan is sleeping. Tap to open the sleep timer"><span style="font-size:1.5rem">😴</span><span class="sbt"><b id="sbTime">0m 00s</b><small>Sleeping · tap when he wakes</small></span></button>
       <div class="next" id="next">
         <div class="rwrap"><svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="trk" cx="60" cy="60" r="52"/><circle class="prg" id="prg" cx="60" cy="60" r="52"/></svg><span>🍼</span></div>
         <div class="nt"><small>Next feeding around</small><b id="nTime">—</b><span class="left" id="nLeft">Log Dylan’s first feed to start the clock</span><button class="big" id="nowBtn">Log a feed</button></div>
@@ -329,7 +339,7 @@ body{transition:background .6s}
       <div class="list" id="list"><div class="empty">Loading…</div></div>
     </div>
   </section>
-<footer class="ver"><span id="verTxt">Version 3.9 · Google Sheets · Login</span><br><button id="logout" class="x hide" style="margin:8px 0 0">Sign out</button></footer>
+<footer class="ver"><span id="verTxt">Version 3.9.2 · Google Sheets · Login</span><br><button id="logout" class="x hide" style="margin:8px 0 0">Sign out</button></footer>
 </main>
 
 <div id="back"></div>
@@ -339,7 +349,7 @@ body{transition:background .6s}
     <label>What kind?</label>
     <div class="chips" id="feedKind"><button class="chip on">Breast</button><button class="chip">Bottle</button><button class="chip">Pumped</button><button class="chip">Formula</button></div>
     <div id="sideBox"><label>Which side?</label><div class="chips" id="sideKind"><button class="chip on">Left</button><button class="chip">Right</button><button class="chip">Both</button></div><div class="row"><div id="mL"><label for="minL">Left (min)</label><input id="minL" type="number" min="0" inputmode="numeric" placeholder="optional"></div><div id="mR" class="hide"><label for="minR">Right (min)</label><input id="minR" type="number" min="0" inputmode="numeric" placeholder="optional"></div></div></div>
-    <div class="row" id="amtRow"><div><label for="feedMl">Amount (oz)</label><input id="feedMl" type="number" min="0" step="0.25" inputmode="decimal" placeholder="optional"></div><div><label for="feedMin">Minutes</label><input id="feedMin" type="number" min="0" inputmode="numeric" placeholder="optional"></div></div>
+    <div class="row" id="amtRow"><div><label for="feedMl">Amount (oz) *</label><select id="feedMl" class="sel"><option value="">Choose oz…</option><option value="1">1 oz</option><option value="2">2 oz</option><option value="3">3 oz</option><option value="4">4 oz</option><option value="5">5 oz</option><option value="6">6 oz</option><option value="7">7 oz</option><option value="8">8 oz</option><option value="9">9 oz</option><option value="10">10 oz</option></select></div><div><label for="feedMin">Minutes</label><input id="feedMin" type="number" min="0" inputmode="numeric" placeholder="optional"></div></div>
     <label for="feedAt">When</label><input id="feedAt" type="datetime-local">
   </div>
   <div id="f-sleep" class="hide"><div id="sleepLive" class="hide"><div class="clockbig" id="sleepClock">0m</div><p style="text-align:center;margin:0 0 8px;color:var(--mute)">Dylan has been sleeping since <b id="sleepSince"></b></p><button class="save" id="wakeBtn">☀️ He’s awake – save sleep</button></div><div id="sleepIdle"><button class="save" id="startSleep" style="margin-top:4px">🌙 Start sleep timer now</button><label>Or add a sleep that already happened</label></div>
@@ -378,6 +388,7 @@ body{transition:background .6s}
     <div class="dots"><span></span><span></span><span></span></div>
   </div>
 </div>
+<div id="pop" role="alertdialog" aria-modal="true" aria-labelledby="popMsg"><div class="pc"><div class="pe">🍼</div><b id="popMsg">Please choose the oz</b><button class="big" id="popOk">OK</button></div></div>
 <div id="toast"></div>
 
 <script>
@@ -482,7 +493,7 @@ body{transition:background .6s}
     var cry=!sl&&diff<=0,fuss=!sl&&!cry&&diff<=900000;
     sc.classList.toggle("cry",cry);sc.classList.toggle("fuss",fuss);
     sc.classList.toggle("awake",!sl&&(cry||fuss||dayNow));
-    $("hint").textContent=cry?"Dylan is hungry! 🍼":fuss?"Dylan is getting fussy…":"Tap Dylan to say hi";
+    $("hint").textContent=sl?"Shh, Dylan is sleeping 😴":cry?"Dylan is hungry! 🍼":fuss?"Dylan is getting fussy…":"Tap Dylan to say hi";
   }
   setInterval(updateMood,10000);
 
@@ -578,7 +589,7 @@ body{transition:background .6s}
     var d={type:tab,note:$("note").value.trim(),who:whoNow(),by:me&&me.id||null,created:Date.now()};
     if(tab==="feed"){
       d.at=new Date($("feedAt").value).getTime();d.kind=chipSel("feedKind");
-      if(d.kind==="Breast"){var sd=chipSel("sideKind"),l=+$("minL").value||0,r=+$("minR").value||0,tot=sd==="Left"?l:sd==="Right"?r:l+r;d.side=sd;if(sd!=="Right"&&l)d.minL=l;if(sd!=="Left"&&r)d.minR=r;if(tot)d.minutes=tot}else if($("feedMl").value)d.oz=Number($("feedMl").value);
+      if(d.kind==="Breast"){var sd=chipSel("sideKind"),l=+$("minL").value||0,r=+$("minR").value||0,tot=sd==="Left"?l:sd==="Right"?r:l+r;d.side=sd;if(sd!=="Right"&&l)d.minL=l;if(sd!=="Left"&&r)d.minR=r;if(tot)d.minutes=tot}else{if(!$("feedMl").value){askOz();return}d.oz=Number($("feedMl").value)}
       if(d.kind!=="Breast"&&$("feedMin").value)d.minutes=Number($("feedMin").value);
     }else if(tab==="diaper"){
       d.at=new Date($("diaperAt").value).getTime();d.kind=chipSel("diaperKind");
@@ -606,6 +617,10 @@ body{transition:background .6s}
   }
 
   $("nowBtn").onclick=function(){openSheet("feed")};
+  function askOz(){var m=$("feedMl");m.classList.remove("bad");void m.offsetWidth;m.classList.add("bad");$("popMsg").textContent="Please choose how many oz Dylan drank";$("pop").classList.add("on")}
+  $("popOk").onclick=function(){$("pop").classList.remove("on");$("feedMl").focus()};
+  $("pop").addEventListener("click",function(e){if(e.target===$("pop"))$("pop").classList.remove("on")});
+  $("feedMl").addEventListener("change",function(){this.classList.remove("bad")});
   function saveSet(p){settings=Object.assign({},settings,p);return db.doc("settings/baby").set(settings)}
   function whoNow(){var c=document.querySelector("#whoKind .chip.on");return c&&c.textContent.indexOf("Daddy")>=0?"daddy":"mommy"}
   function setWho(w){document.querySelectorAll("#whoKind .chip").forEach(function(c){c.classList.toggle("on",c.textContent.indexOf(w==="daddy"?"Daddy":"Mommy")>=0)})}
@@ -620,7 +635,7 @@ body{transition:background .6s}
       for(var i=0;i<9;i++){var s=document.createElement("span");s.textContent=em[i%em.length];s.style.left=((6+i*11)%96)+"%";s.style.animationDuration=(7+(i*1.7)%6)+"s";s.style.animationDelay=(-i*1.3)+"s";box.appendChild(s)}
     }
   }
-  function tickSleep(){var s=settings.sleepStart;$("sleepBar").classList.toggle("hide",!s);$("hint").classList.toggle("hide",!!s);if(!s)return;var t=durS(Date.now()-s);$("sleepClock").textContent=t;$("sbTime").textContent=t;$("sleepSince").textContent=fmt(s)}
+  function tickSleep(){var s=settings.sleepStart;$("sleepBar").classList.toggle("hide",!s);if(!s)return;var t=durS(Date.now()-s);$("sleepClock").textContent=t;$("sbTime").textContent=t;$("sleepSince").textContent=fmt(s)}
   function sheetUI(){
     var br=chipSel("feedKind")==="Breast",sl=!!settings.sleepStart,sd=chipSel("sideKind");
     $("sideBox").classList.toggle("hide",!br);$("amtRow").classList.toggle("hide",br);
