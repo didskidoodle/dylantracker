@@ -4,6 +4,20 @@
 <meta charset="utf-8">
 <title>Dylan’s Log – Newborn Tracker</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  
+<link rel="manifest" href="./manifest.json">
+
+<meta name="theme-color" content="#fff8f1">
+
+<link rel="apple-touch-icon"
+      href="./icons/apple-touch-icon.png">
+
+<meta name="apple-mobile-web-app-capable"
+      content="yes">
+
+<meta name="apple-mobile-web-app-title"
+      content="Dylan's Log">
+
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@500;700;800&display=swap">
 <style>
 :root{--sky1:#bfe3ff;--sky2:#ffd9e6;--sky3:#fff1cf;--star:#fff;--orb:#ffc94d;--cutop:0;--cloud:#fff;--blanket:#8fb8ff;--blanket2:#6f9cf5;
@@ -810,6 +824,18 @@ body{transition:background .6s}
   if(sdb.hasToken())sdb.ping().then(ready).catch(function(e){if(e.message!=="auth")noDb()});
   else showLogin();
 })();
+
+  
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .catch(error => {
+        console.error("PWA registration failed:", error);
+      });
+  });
+}
+
 </script>
+  
 </body>
 </html>
