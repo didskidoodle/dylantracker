@@ -4,19 +4,12 @@
 <meta charset="utf-8">
 <title>Dylan’s Log – Newborn Tracker</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  
+
 <link rel="manifest" href="./manifest.json">
-
 <meta name="theme-color" content="#fff8f1">
-
-<link rel="apple-touch-icon"
-      href="./icons/apple-touch-icon.png">
-
-<meta name="apple-mobile-web-app-capable"
-      content="yes">
-
-<meta name="apple-mobile-web-app-title"
-      content="Dylan's Log">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dylan's Log">
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@500;700;800&display=swap">
 <style>
@@ -219,6 +212,29 @@ body{transition:background .6s}
 .sv .dots span:nth-child(3){animation-delay:.3s}
 @keyframes svdot{0%,80%,100%{transform:translateY(0);opacity:.5}40%{transform:translateY(-9px);opacity:1}}
 
+/* Dylan's moods */
+.cryeyes,.feyes,.brows,.cmouth,.fmouth,.tear,.sweat{opacity:0}
+.cry .cryeyes,.cry .brows,.cry .cmouth,.cry .tear,.fuss .feyes,.fuss .brows,.fuss .fmouth,.fuss .sweat{opacity:1}
+.cry .shut,.cry .calm,.cry .open,.cry .smile,.fuss .shut,.fuss .calm,.fuss .open,.fuss .smile{opacity:0}
+.cry .head-g{animation:cryshake .45s ease-in-out infinite}
+.fuss .head-g{animation:wiggle 1.8s ease-in-out infinite}
+.tear,.sweat,.cryt,.fusst{transform-box:fill-box}
+.tear{animation:tear 1.1s ease-in infinite}
+.tear.t2{animation-delay:.5s}
+.sweat{animation:sweat 1.8s ease-in-out infinite}
+.cryt,.fusst{font-family:Fredoka,sans-serif;fill:#fff;paint-order:stroke;stroke:rgba(200,60,90,.85);stroke-width:4;stroke-linejoin:round;opacity:0;transform-origin:center}
+.cry .cryt{opacity:1;animation:cryp .5s ease-in-out infinite}
+.fuss .fusst{opacity:1;animation:fussp 1.6s ease-in-out infinite}
+@keyframes cryshake{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) translateY(1px)}}
+@keyframes tear{0%{transform:translateY(0) scale(.6);opacity:0}20%{opacity:1}100%{transform:translateY(26px) scale(1);opacity:0}}
+@keyframes sweat{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+@keyframes cryp{50%{transform:scale(1.15) rotate(-3deg)}}
+@keyframes fussp{50%{transform:translateY(-3px);opacity:.75}}
+.sleepbar{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:rgba(30,25,90,.8);color:#fff;border-radius:999px;padding:8px 18px 8px 14px;box-shadow:0 6px 18px rgba(20,10,60,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:sbpulse 3s ease-in-out infinite;white-space:nowrap}
+.sleepbar .sbt{display:flex;flex-direction:column;text-align:left;line-height:1.1}
+.sleepbar b{font-family:Fredoka,sans-serif;font-size:1.35rem;font-variant-numeric:tabular-nums}
+.sleepbar small{font-size:.68rem;opacity:.85;font-weight:700}
+@keyframes sbpulse{50%{box-shadow:0 6px 26px rgba(169,156,255,.75)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -243,6 +259,8 @@ body{transition:background .6s}
       <text class="zz" x="226" y="128" font-size="20">z</text>
       <text class="zz" x="238" y="112" font-size="26" style="animation-delay:1.4s">Z</text>
       <text class="zz" x="252" y="92" font-size="32" style="animation-delay:2.8s">Z</text>
+      <text class="cryt" x="220" y="100" font-size="22">Waaah!</text>
+      <text class="fusst" x="222" y="104" font-size="17">hnnng…</text>
       <g class="breathe">
         <g class="head-g">
           <path d="M150 130c0-24 14-40 30-40s30 16 30 40c0 22-14 36-30 36s-30-14-30-36z" fill="#f7cfae"/>
@@ -252,6 +270,14 @@ body{transition:background .6s}
           <g class="open" fill="#3a2a2a"><circle cx="168" cy="124" r="5"/><circle cx="192" cy="124" r="5"/><circle cx="169.6" cy="122.4" r="1.6" fill="#fff"/><circle cx="193.6" cy="122.4" r="1.6" fill="#fff"/></g>
           <path class="calm" d="M174 146q6 4 12 0" fill="none" stroke="#c0605f" stroke-width="3" stroke-linecap="round"/>
           <path class="smile" d="M170 144q10 12 20 0z" fill="#c0605f"/>
+          <g class="cryeyes" fill="none" stroke="#5a3a2e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M161 118l11 6-11 6"/><path d="M199 118l-11 6 11 6"/></g>
+          <g class="feyes" fill="none" stroke="#5a3a2e" stroke-width="3" stroke-linecap="round"><path d="M162 126q6-4 12 0"/><path d="M186 126q6-4 12 0"/></g>
+          <g class="brows" fill="none" stroke="#7a5240" stroke-width="3" stroke-linecap="round"><path d="M160 114l14-6"/><path d="M200 114l-14-6"/></g>
+          <ellipse class="cmouth" cx="180" cy="150" rx="8" ry="9" fill="#a8484a"/>
+          <path class="fmouth" d="M173 152q7-6 14 0" fill="none" stroke="#c0605f" stroke-width="3" stroke-linecap="round"/>
+          <ellipse class="tear t1" cx="162" cy="132" rx="2.8" ry="4.2" fill="#7fc4ff"/>
+          <ellipse class="tear t2" cx="198" cy="132" rx="2.8" ry="4.2" fill="#7fc4ff"/>
+          <path class="sweat" d="M214 104q4 6 0 9q-4-3 0-9z" fill="#7fc4ff"/>
         </g>
         <path d="M96 232c0-34 36-56 84-56s84 22 84 56z" fill="var(--blanket)"/>
         <path d="M120 200c20 8 100 8 120 0M112 214c24 10 112 10 136 0" fill="none" stroke="var(--blanket2)" stroke-width="5" stroke-linecap="round" opacity=".7"/>
@@ -262,7 +288,8 @@ body{transition:background .6s}
       <button class="avatar" id="avatar" aria-label="Dylan’s photo"><span id="avTxt">👶</span></button>
       <div><h1>Dylan</h1><p id="greet">Sweet dreams</p></div>
     </div>
-    <div class="hint">Tap Dylan to say hi</div>
+    <div class="hint" id="hint">Tap Dylan to say hi</div>
+    <button class="sleepbar hide" id="sleepBar" aria-label="Dylan is sleeping. Tap to open the sleep timer"><span style="font-size:1.5rem">😴</span><span class="sbt"><b id="sbTime">0m 00s</b><small>Sleeping · tap when he wakes</small></span></button>
     <div class="decor" id="decor"></div><div class="shift" id="shift"></div>
     <button class="clk" id="clk" aria-label="Philippine time. Tap to preview the day"></button>
   </header>
@@ -302,7 +329,7 @@ body{transition:background .6s}
       <div class="list" id="list"><div class="empty">Loading…</div></div>
     </div>
   </section>
-<footer class="ver"><span id="verTxt">Version 3.8 · Google Sheets · Login</span><br><button id="logout" class="x hide" style="margin:8px 0 0">Sign out</button></footer>
+<footer class="ver"><span id="verTxt">Version 3.9 · Google Sheets · Login</span><br><button id="logout" class="x hide" style="margin:8px 0 0">Sign out</button></footer>
 </main>
 
 <div id="back"></div>
@@ -440,7 +467,7 @@ body{transition:background .6s}
     var f=Math.min(1,y/230);
     cut.setAttribute("fill",f<.6?mix(s1,s2,f/.6):mix(s2,s3,(f-.6)/.4));cut.setAttribute("opacity",moon?1:0);
     dayNow=nf<.5;
-    $("scene").classList.toggle("awake",dayNow&&!settings.sleepStart);
+    updateMood();
     var hh=Math.floor(h),mm=Math.floor((h-hh)*60);
     var em=nf>.7?"🌙":h<7?"🌅":(h>=17.5&&h<19.5)?"🌇":"☀️";
     $("clk").textContent=em+" "+((hh%12)||12)+":"+(mm<10?"0":"")+mm+" "+(hh>=12?"PM":"AM")+(preview?" · preview":" · PH");
@@ -449,11 +476,21 @@ body{transition:background .6s}
   $("clk").onclick=function(){preview=(preview+3)%24;paintSky();clearTimeout(pvT);pvT=setTimeout(function(){preview=0;paintSky()},8000)};
   paintSky();setInterval(paintSky,60000);
 
+  // Dylan's mood follows the feeding clock and the sleep timer
+  function updateMood(){
+    var sc=$("scene"),sl=!!settings.sleepStart,lf=last.feed,gap=(settings.gapMin||120)*60000,diff=lf>0?lf+gap-Date.now():1e12;
+    var cry=!sl&&diff<=0,fuss=!sl&&!cry&&diff<=900000;
+    sc.classList.toggle("cry",cry);sc.classList.toggle("fuss",fuss);
+    sc.classList.toggle("awake",!sl&&(cry||fuss||dayNow));
+    $("hint").textContent=cry?"Dylan is hungry! 🍼":fuss?"Dylan is getting fussy…":"Tap Dylan to say hi";
+  }
+  setInterval(updateMood,10000);
+
   // tap baby
   $("scene").addEventListener("click",function(e){
-    var s=$("scene");s.classList.add("awake");
+    var s=$("scene");s.classList.add("awake");if(s.classList.contains("cry")||s.classList.contains("fuss")){toast("Dylan is hungry! Time to feed him 🍼");burst(e.clientX,e.clientY,["🍼","💛"],6);return}
     burst(e.clientX,e.clientY,["💖","💛","✨","👶"],7);
-    clearTimeout(s.t);s.t=setTimeout(function(){if(!dayNow||settings.sleepStart)s.classList.remove("awake")},1800);
+    clearTimeout(s.t);s.t=setTimeout(updateMood,1800);
   });
 
   // chips
@@ -499,7 +536,7 @@ body{transition:background .6s}
     p.style.strokeDashoffset=326.7*(1-Math.min(1,Math.max(0,(Date.now()-lf)/gap)));
   }
   function markGap(){document.querySelectorAll("#gapChips .chip").forEach(function(c){c.classList.toggle("on",Number(c.dataset.m)===settings.gapMin)})}
-  function since(){updateNext();
+  function since(){updateNext();updateMood();
     ["feed","sleep","diaper"].forEach(function(t){
       var l="l"+t[0].toUpperCase()+t.slice(1);
       $(l).textContent=(t==="sleep"&&settings.sleepStart)?"😴 "+dur((Date.now()-settings.sleepStart)/60000)+" so far":last[t]>0?ago(last[t]):"none yet";
@@ -583,7 +620,7 @@ body{transition:background .6s}
       for(var i=0;i<9;i++){var s=document.createElement("span");s.textContent=em[i%em.length];s.style.left=((6+i*11)%96)+"%";s.style.animationDuration=(7+(i*1.7)%6)+"s";s.style.animationDelay=(-i*1.3)+"s";box.appendChild(s)}
     }
   }
-  function tickSleep(){var s=settings.sleepStart;if(!s)return;$("sleepClock").textContent=durS(Date.now()-s);$("sleepSince").textContent=fmt(s)}
+  function tickSleep(){var s=settings.sleepStart;$("sleepBar").classList.toggle("hide",!s);$("hint").classList.toggle("hide",!!s);if(!s)return;var t=durS(Date.now()-s);$("sleepClock").textContent=t;$("sbTime").textContent=t;$("sleepSince").textContent=fmt(s)}
   function sheetUI(){
     var br=chipSel("feedKind")==="Breast",sl=!!settings.sleepStart,sd=chipSel("sideKind");
     $("sideBox").classList.toggle("hide",!br);$("amtRow").classList.toggle("hide",br);
@@ -621,6 +658,7 @@ body{transition:background .6s}
     db.collection("babylogs").add({type:"sleep",start:s,at:n,minutes:m,who:settings.sleepWho||"mommy",note:$("note").value.trim(),by:me&&me.id||null,created:n}).then(function(){return saveSet({sleepStart:null})}).then(hideSaving).then(function(){closeSheet();toast("Slept "+dur(m));$("note").value="";paintSky();since()}).catch(function(){$("saving").classList.remove("on");toast("Couldn’t save sleep")});
   };
   setInterval(tickSleep,1000);
+  $("sleepBar").onclick=function(){openSheet("sleep")};
   var trTab="feeds";
   function dayData(){
     var o=[];for(var i=6;i>=0;i--){var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);o.push({t:d.getTime(),lab:d.toLocaleDateString([],{weekday:"short"}).slice(0,3),feeds:0,oz:0,bmin:0,sleep:0,wet:0,dirty:0,mom:0,dad:0})}
@@ -825,7 +863,6 @@ body{transition:background .6s}
   else showLogin();
 })();
 
-  
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./sw.js")
@@ -836,6 +873,5 @@ if ("serviceWorker" in navigator) {
 }
 
 </script>
-  
 </body>
 </html>
