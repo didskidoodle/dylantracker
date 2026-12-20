@@ -6,6 +6,7 @@
   // Change MENU_ICON_EXT if your files are svg/webp/jpg.
   var MENU_ICON_DIR="./icons/menu/",MENU_ICON_EXT="webp";
   var MENU_ICON_NAME={navHome:"home",navTrends:"trends",navHistory:"history",navMore:"more"};
+  var menuIconWarned=false;
   function menuIconSrc(id,dark){return MENU_ICON_DIR+MENU_ICON_NAME[id]+"-"+(dark?"dark":"light")+"."+MENU_ICON_EXT}
 
   var ICON={feed:"🍼",sleep:"😴",diaper:"🧷"};
@@ -13,6 +14,7 @@
   var BURST={feed:["🍼","💛","✨"],sleep:["🌙","⭐","💤"],diaper:["💧","💚","✨"]};
   var settings={gapMin:120},db=null,me=null,assets=null,tab="feed",entries=[],started=false,seen=null,last={feed:-1,sleep:-1,diaper:-1};
   var $=function(id){return document.getElementById(id)};
+  $("verTxt").textContent="Dylan’s Log · v3.15";
   var THEME_KEY="dylanlog-theme-v1",PHOTO_KEY="dylanlog-photo-v1";
   function themeIsDark(){
     var explicit=document.documentElement.getAttribute("data-theme");
@@ -580,7 +582,7 @@
     im.className="fan-img";im.alt="";im.draggable=false;
     im.setAttribute("data-light-src",menuIconSrc(f[0],false));im.setAttribute("data-dark-src",menuIconSrc(f[0],true));
     im.setAttribute("src",menuIconSrc(f[0],themeIsDark()));
-    im.onerror=function(){ic.classList.remove("has-img");ic.textContent=f[1]};
+    im.onerror=function(){ic.classList.remove("has-img");ic.textContent=f[1];if(!menuIconWarned){menuIconWarned=true;toast("Menu icon not found: "+im.getAttribute("src"));if(window.console)console.warn("Menu icon failed to load:",im.src)}};
     ic.appendChild(im);b.appendChild(ic);b.appendChild(lb);
     b.onclick=function(e){
       e.stopPropagation();
