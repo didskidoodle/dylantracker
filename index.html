@@ -88,18 +88,26 @@
   <section id="app" class="hide">
     <div class="sec">
       <button class="sleepbar hide" id="sleepBar" aria-label="Dylan is sleeping. Tap to open the sleep timer"><span style="font-size:1.5rem">😴</span><span class="sbt"><b id="sbTime">0m 00s</b><small>Sleeping · tap when he wakes</small></span></button>
-      <div class="next" id="next">
-        <div class="rwrap"><svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="trk" cx="60" cy="60" r="52"/><circle class="prg" id="prg" cx="60" cy="60" r="52"/></svg><span>🍼</span></div>
-        <div class="nt"><small>Next feeding around</small><b id="nTime">—</b><span class="left" id="nLeft">Log Dylan’s first feed to start the clock</span><button class="big" id="nowBtn">Log a feed</button></div>
-        <div class="gap"><small>Feed Dylan about every</small><div class="chips" id="gapChips"><button class="chip" data-m="90">1½ h</button><button class="chip on" data-m="120">2 h</button><button class="chip" data-m="150">2½ h</button><button class="chip" data-m="180">3 h</button></div></div>
+      <div class="next-pair">
+        <div class="next" id="next">
+          <div class="rwrap"><svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="trk" cx="60" cy="60" r="52"/><circle class="prg" id="prg" cx="60" cy="60" r="52"/></svg><span>🍼</span></div>
+          <div class="nt"><small>Next feeding</small><b id="nTime">—</b><span class="left" id="nLeft">Log a feed to start the clock</span><button class="big" id="nowBtn">Log a feed</button></div>
+          <div class="gap"><small>Feed about every</small><div class="chips" id="gapChips"><button class="chip" data-m="90">1½h</button><button class="chip on" data-m="120">2h</button><button class="chip" data-m="150">2½h</button><button class="chip" data-m="180">3h</button></div></div>
+        </div>
+        <div class="next nextp" id="nextPump">
+          <div class="rwrap"><svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="trk" cx="60" cy="60" r="52"/><circle class="prg" id="prgP" cx="60" cy="60" r="52"/></svg><span>🥛</span></div>
+          <div class="nt"><small>Next pumping</small><b id="nTimeP">—</b><span class="left" id="nLeftP">Log a pump to start the clock</span><button class="big" id="nowBtnP">Log a pump</button></div>
+          <div class="gap"><small>Pump about every</small><div class="chips" id="gapChipsP"><button class="chip" data-m="120">2h</button><button class="chip on" data-m="180">3h</button></div></div>
+        </div>
       </div>
       <div class="actions">
         <button class="act feed" data-t="feed"><svg class="ic" viewBox="0 0 48 48"><rect x="15" y="17" width="18" height="26" rx="6" fill="var(--c)"/><rect x="15" y="25" width="18" height="6" fill="#fff" opacity=".5"/><rect x="13" y="12" width="22" height="7" rx="3" fill="var(--ink)" opacity=".85"/><path d="M20 12c0-6 8-6 8 0z" fill="#ffd7a8"/></svg><b>Feed</b><span class="n" id="nFeed">0</span><small id="lFeed">&nbsp;</small></button>
         <button class="act sleep" data-t="sleep"><svg class="ic" viewBox="0 0 48 48"><path d="M32 6a18 18 0 1 0 10 30A14 14 0 0 1 32 6z" fill="var(--c)"/><circle cx="38" cy="14" r="2" fill="var(--c)"/><circle cx="43" cy="22" r="1.5" fill="var(--c)"/></svg><b>Sleep</b><span class="n" id="nSleep">0m</span><small id="lSleep">&nbsp;</small></button>
         <button class="act diaper" data-t="diaper"><svg class="ic" viewBox="0 0 48 48"><path d="M6 14h36v10c0 10-8 18-18 18S6 34 6 24z" fill="var(--c)"/><path d="M6 14h36v6H6z" fill="#fff" opacity=".45"/><circle cx="24" cy="30" r="3.5" fill="#fff" opacity=".8"/></svg><b>Diaper</b><span class="n" id="nDiaper">0</span><small id="lDiaper">&nbsp;</small></button>
+        <button class="act pump" data-t="pump"><svg class="ic" viewBox="0 0 48 48"><path d="M24 5c7 9.5 12 15 12 22a12 12 0 0 1-24 0c0-7 5-12.5 12-22z" fill="var(--c)"/><path d="M17 28a7 7 0 0 0 5 6.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"/></svg><b>Pump</b><span class="n" id="nPump">0 oz</span><small id="lPump">&nbsp;</small></button>
       </div>
-      <section class="vitamin-home" aria-label="Daily vitamins">
-        <div class="vitamin-home-head"><div><b>💊 Daily vitamins</b><small id="vitaminHomeStatus">Your daily care checklist</small></div><div class="vitamin-home-tools"><strong id="vitaminHomeCount">0 / 0</strong><span class="vitamin-save-indicator" id="vitaminHomeSaving"><i class="vitamin-spinner"></i>Saving</span><button type="button" id="manageVitaminsHome">Edit</button></div></div>
+      <section class="vitamin-home" id="vitaminHome" aria-label="Daily vitamins">
+        <div class="vitamin-home-head"><div><b><span class="vit-emoji">💊</span> Daily vitamins</b><small id="vitaminHomeStatus">Your daily care checklist</small></div><div class="vitamin-home-tools"><strong id="vitaminHomeCount">0 / 0</strong><span class="vitamin-save-indicator" id="vitaminHomeSaving"><i class="vitamin-spinner"></i>Saving</span><button type="button" id="manageVitaminsHome">Edit</button></div></div>
         <div class="vitamin-home-progress"><div class="vitamin-progress-track" role="progressbar" aria-label="Daily vitamins completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="vitaminHomeProgressTrack"><div class="vitamin-progress-fill" id="vitaminHomeProgress"></div></div></div>
         <div id="vitaminHomeList" class="vitamin-home-list"><div class="vitamin-home-empty"><i>＋</i><span>Add recommended vitamins to create a daily reminder list.</span></div></div>
       </section>
@@ -118,7 +126,7 @@
         </div>
         <div class="sync-status" id="syncStatus"><i class="sync-dot"></i><span id="syncText">Checking connection…</span></div>
       </section>
-      <div class="card2"><div class="chips" id="trTabs"><button class="chip on" data-k="feeds">Feeds</button><button class="chip" data-k="intake">Intake</button><button class="chip" data-k="sleep">Sleep</button><button class="chip" data-k="diaper">Diapers</button></div><div id="chart"></div><div class="verdict" id="verdict"></div></div>
+      <div class="card2"><div class="chips" id="trTabs"><button class="chip on" data-k="feeds">Feeds</button><button class="chip" data-k="intake">Intake</button><button class="chip" data-k="sleep">Sleep</button><button class="chip" data-k="diaper">Diapers</button><button class="chip" data-k="pump">Pump</button></div><div id="chart"></div><div class="verdict" id="verdict"></div></div>
 
       <div class="list" id="list"><div class="empty">Loading…</div></div>
     </div>
@@ -164,6 +172,13 @@
     <label>What was in it?</label>
     <div class="chips" id="diaperKind"><button class="chip on">Wet</button><button class="chip">Dirty</button><button class="chip">Wet + dirty</button><button class="chip">Dry</button></div>
     <label for="diaperAt">When</label><input id="diaperAt" type="datetime-local">
+  </div>
+  <div id="f-pump" class="hide">
+    <label>Which side?</label>
+    <div class="chips" id="pumpSide"><button type="button" class="chip on">Left</button><button type="button" class="chip">Right</button><button type="button" class="chip">Both</button></div>
+    <div class="row"><div id="pL"><label for="pumpOzL">Left (oz) *</label><select id="pumpOzL" class="sel"></select></div><div id="pR" class="hide"><label for="pumpOzR">Right (oz) *</label><select id="pumpOzR" class="sel"></select></div></div>
+    <div class="row"><div><label for="pumpMinSel">Minutes</label><select id="pumpMinSel" class="sel"><option value="">Optional</option><option value="10">10 min</option><option value="20">20 min</option><option value="custom">Custom…</option></select></div><div id="pumpMinBox" class="hide"><label for="pumpMin">Custom (min)</label><input id="pumpMin" type="number" min="1" inputmode="numeric" placeholder="e.g. 25"></div></div>
+    <label for="pumpAt">When</label><input id="pumpAt" type="datetime-local">
   </div>
   <label>Who’s doing it?</label><div class="chips" id="whoKind"><button class="chip on">👩 Mommy</button><button class="chip">👨 Daddy</button></div>
   <label for="note">Note</label><input id="note" type="text" maxlength="140" placeholder="optional">
