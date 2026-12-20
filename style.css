@@ -564,7 +564,10 @@ body{transition:background .6s}
 .exit-confirm-icon{width:54px;height:54px;margin:0 auto 12px;display:grid;place-items:center;border-radius:18px;background:color-mix(in srgb,var(--feed) 15%,var(--bg));font-size:1.7rem}
 .exit-confirm-card h3{margin:0 0 7px;font-family:Fredoka,sans-serif;font-size:1.2rem;color:var(--ink)}
 .exit-confirm-card p{margin:0;color:var(--mute);font-size:.82rem;line-height:1.5}
-.exit-confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:19px}
+.exit-confirm-actions{display:grid;grid-template-columns:1fr;gap:9px;margin-top:19px}
 .exit-confirm-actions button{border-radius:13px;padding:12px 10px;font-weight:900}
-#exitConfirmLeave{background:var(--bg);border:1px solid var(--line);color:var(--ink)}
 #exitConfirmStay{background:var(--feed);border:1px solid var(--feed);color:#fff}
+
+/* Pump tile: oz and times pumped today share one line, so the text is a little smaller */
+#nPump{font-size:.88rem;line-height:1.4;white-space:nowrap}
+@media(max-width:340px){#nPump{font-size:.78rem}}
