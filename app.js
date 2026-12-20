@@ -872,7 +872,7 @@ if ("serviceWorker" in navigator) {
   var box=document.getElementById("exitConfirm"),stay=document.getElementById("exitConfirmStay"),leave=document.getElementById("exitConfirmLeave");
   if(!box||!stay||!leave)return;
   var armed=false,leaving=false;
-  function arm(){if(armed)return;armed=true;try{history.pushState({dylanGuard:1},"")}catch(e){}}
+  function arm(){if(armed||leaving||box.classList.contains("on"))return;armed=true;try{history.pushState({dylanGuard:1},"")}catch(e){}}
   // Browsers ignore history entries added before the first tap, so arm on first interaction.
   ["pointerdown","touchstart","keydown"].forEach(function(ev){window.addEventListener(ev,arm,{passive:true})});
   function showExit(){box.classList.add("on");box.setAttribute("aria-hidden","false");stay.focus()}
@@ -891,5 +891,6 @@ if ("serviceWorker" in navigator) {
     leaving=true;hideExit();
     history.back();                                                                    // leave the app
     setTimeout(function(){try{window.close()}catch(e){}},300);
+    setTimeout(function(){leaving=false;armed=false},1500);                            // still here? re-arm so the prompt keeps working
   };
 })();
