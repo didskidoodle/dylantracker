@@ -9,12 +9,12 @@
   var menuIconWarned=false;
   function menuIconSrc(id,dark){return MENU_ICON_DIR+MENU_ICON_NAME[id]+"-"+(dark?"dark":"light")+"."+MENU_ICON_EXT}
 
-  var ICON={feed:"🍼",sleep:"😴",diaper:"🧷"};
-  var LABEL={feed:"Feed",sleep:"Sleep",diaper:"Diaper"};
-  var BURST={feed:["🍼","💛","✨"],sleep:["🌙","⭐","💤"],diaper:["💧","💚","✨"]};
-  var settings={gapMin:120},db=null,me=null,assets=null,tab="feed",entries=[],started=false,seen=null,last={feed:-1,sleep:-1,diaper:-1};
+  var ICON={feed:"🍼",sleep:"😴",diaper:"🧷",pump:"🥛"};
+  var LABEL={feed:"Feed",sleep:"Sleep",diaper:"Diaper",pump:"Pump"};
+  var BURST={feed:["🍼","💛","✨"],sleep:["🌙","⭐","💤"],diaper:["💧","💚","✨"],pump:["💧","💗","✨"]};
+  var settings={gapMin:120},db=null,me=null,assets=null,tab="feed",entries=[],started=false,seen=null,last={feed:-1,sleep:-1,diaper:-1,pump:-1};
   var $=function(id){return document.getElementById(id)};
-  $("verTxt").textContent="Dylan’s Log · v3.15";
+  $("verTxt").textContent="Dylan’s Log · v3.21";
   var THEME_KEY="dylanlog-theme-v1",PHOTO_KEY="dylanlog-photo-v1";
   function themeIsDark(){
     var explicit=document.documentElement.getAttribute("data-theme");
@@ -70,7 +70,7 @@
   function toast(t){var el=$("toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(function(){el.classList.remove("on")},2200)}
 
   // cute saving screen
-  var svT=0,SVMSG={feed:["Writing down Dylan’s feed…","Yum! Saving his feed…","Full tummy noted…"],sleep:["Saving Dylan’s sweet dreams…","Writing down his nap…","Logging the zzz’s…"],diaper:["Saving the diaper news…","Fresh diaper, fresh log…","Writing it in the book…"]};
+  var svT=0,SVMSG={feed:["Writing down Dylan’s feed…","Yum! Saving his feed…","Full tummy noted…"],sleep:["Saving Dylan’s sweet dreams…","Writing down his nap…","Logging the zzz’s…"],diaper:["Saving the diaper news…","Fresh diaper, fresh log…","Writing it in the book…"],pump:["Saving your pump session…","Every drop counts…","Writing it in the book…"]};
   function showSaving(t,msg){
     var m=msg?[msg]:t==="login"?["Logging in…","Opening Dylan’s log…"]:(SVMSG[t]||["Saving…"]);
     $("svMsg").textContent=m[Math.floor(Math.random()*m.length)];
@@ -148,14 +148,14 @@
   });
 
   // sheet
-  function resetTimes(){var n=Date.now();$("feedAt").value=toLocal(n);$("diaperAt").value=toLocal(n);$("sleepEnd").value=toLocal(n);$("sleepStart").value=toLocal(n-3600000)}
+  function resetTimes(){var n=Date.now();$("feedAt").value=toLocal(n);$("diaperAt").value=toLocal(n);$("sleepEnd").value=toLocal(n);$("sleepStart").value=toLocal(n-3600000);$("pumpAt").value=toLocal(n)}
   var editing=null,histDay=null;
   function openSheet(t,keep){
     if(!keep){editing=null;$("cancelEdit").classList.add("hide")}
     tab=t;$("sheet").style.setProperty("--c","var(--"+t+")");
     $("sTitle").textContent="Log a "+LABEL[t].toLowerCase();$("save").textContent="Save "+LABEL[t].toLowerCase();
-    ["feed","sleep","diaper"].forEach(function(k){$("f-"+k).classList.toggle("hide",k!==t)});setWho(t==="feed"&&chipSel("feedKind")==="Breast"?"mommy":(settings.duty||"mommy"));sheetUI();
-    $("err").textContent="";resetTimes();["feedAt","diaperAt","sleepStart","sleepEnd"].forEach(function(i){$(i).sync&&$(i).sync()});
+    ["feed","sleep","diaper","pump"].forEach(function(k){$("f-"+k).classList.toggle("hide",k!==t)});setWho(t==="pump"||(t==="feed"&&chipSel("feedKind")==="Breast")?"mommy":(settings.duty||"mommy"));sheetUI();
+    $("err").textContent="";resetTimes();["feedAt","diaperAt","sleepStart","sleepEnd","pumpAt"].forEach(function(i){$(i).sync&&$(i).sync()});
     $("sheet").classList.add("on");$("back").classList.add("on");
   }
   function closeSheet(){document.querySelectorAll("#sheet,.sh").forEach(function(s){s.classList.remove("on")});$("back").classList.remove("on");editing=null;$("cancelEdit").classList.add("hide")}
@@ -165,26 +165,34 @@
 
   function describe(e){
     if(e.type==="feed"){var p=[e.kind||"Feed"];if(e.oz)p.push(e.oz+" oz");else if(e.ml)p.push((Math.round(e.ml/29.5735*10)/10)+" oz");if(e.side)p.push(e.side+(e.minutes?" · "+e.minutes+" min":""));else if(e.minutes)p.push(e.minutes+" min");return p.join(", ")}
+    if(e.type==="pump"){var q=["Pumped"];if(e.oz)q.push(e.oz+" oz"+((e.side==="Both"&&e.ozL&&e.ozR)?" (L "+e.ozL+" · R "+e.ozR+")":e.side?" · "+e.side:""));if(e.minutes)q.push(e.minutes+" min");return q.join(", ")}
     if(e.type==="sleep")return "Slept "+dur(e.minutes||0);
     return "Diaper: "+(e.kind||"").toLowerCase();
   }
 
   function setText(id,v){var el=$(id);if(el.textContent!==String(v)){el.textContent=v;el.classList.remove("bump");void el.offsetWidth;el.classList.add("bump")}}
-  function updateNext(){
-    var n=$("next"),gap=(settings.gapMin||120)*60000,lf=last.feed,p=$("prg");
+  function nextCard(o){
+    var n=$(o.card),p=$(o.prg),gap=o.gapMin*60000,lf=o.last;
     n.classList.remove("soon","late");
-    if(!(lf>0)){$("nTime").textContent="—";$("nLeft").textContent="Log Dylan’s first feed to start the clock";p.style.strokeDashoffset=326.7;return}
+    if(!(lf>0)){$(o.time).textContent="—";$(o.left).textContent=o.empty;p.style.strokeDashoffset=326.7;return}
     var due=lf+gap,diff=due-Date.now(),t=new Date(due);
     var tm=t.toLocaleTimeString([],{hour:"numeric",minute:"2-digit",hour12:true});
     if(t.toDateString()!==new Date().toDateString())tm=t.toLocaleDateString([],{weekday:"short"})+" "+tm;
-    $("nTime").textContent=tm;
-    $("nLeft").textContent=diff>60000?"in "+dur(diff/60000):diff>-60000?"due now":"overdue by "+dur(-diff/60000);
+    $(o.time).textContent=tm;
+    $(o.left).textContent=diff>60000?"in "+dur(diff/60000):diff>-60000?"due now":"overdue by "+dur(-diff/60000);
     if(diff<=0)n.classList.add("late");else if(diff<=900000)n.classList.add("soon");
     p.style.strokeDashoffset=326.7*(1-Math.min(1,Math.max(0,(Date.now()-lf)/gap)));
   }
-  function markGap(){document.querySelectorAll("#gapChips .chip").forEach(function(c){c.classList.toggle("on",Number(c.dataset.m)===settings.gapMin)})}
+  function updateNext(){
+    nextCard({card:"next",prg:"prg",time:"nTime",left:"nLeft",last:last.feed,gapMin:settings.gapMin||120,empty:"Log a feed to start the clock"});
+    nextCard({card:"nextPump",prg:"prgP",time:"nTimeP",left:"nLeftP",last:last.pump,gapMin:settings.pumpGapMin||180,empty:"Log a pump to start the clock"});
+  }
+  function markGap(){
+    document.querySelectorAll("#gapChips .chip").forEach(function(c){c.classList.toggle("on",Number(c.dataset.m)===settings.gapMin)});
+    document.querySelectorAll("#gapChipsP .chip").forEach(function(c){c.classList.toggle("on",Number(c.dataset.m)===(settings.pumpGapMin||180))});
+  }
   function since(){updateNext();updateMood();
-    ["feed","sleep","diaper"].forEach(function(t){
+    ["feed","sleep","diaper","pump"].forEach(function(t){
       var l="l"+t[0].toUpperCase()+t.slice(1);
       $(l).textContent=(t==="sleep"&&settings.sleepStart)?"😴 "+dur((Date.now()-settings.sleepStart)/60000)+" so far":last[t]>0?ago(last[t]):"none yet";
     });
@@ -192,12 +200,12 @@
 
   function render(){
     var d0=new Date();d0.setHours(0,0,0,0);var s0=d0.getTime();
-    var f=0,di=0,sl=0;last={feed:-1,sleep:-1,diaper:-1};
+    var f=0,di=0,sl=0,pz=0;last={feed:-1,sleep:-1,diaper:-1,pump:-1};
     entries.forEach(function(e){
       if(e.at>last[e.type])last[e.type]=e.at;
-      if(e.at>=s0){if(e.type==="feed")f++;else if(e.type==="diaper")di++;else if(e.type==="sleep")sl+=e.minutes||0}
+      if(e.at>=s0){if(e.type==="feed")f++;else if(e.type==="diaper")di++;else if(e.type==="sleep")sl+=e.minutes||0;else if(e.type==="pump")pz+=Number(e.oz)||0}
     });
-    setText("nFeed",f);setText("nDiaper",di);setText("nSleep",dur(sl));since();drawTrends();var L=entries[0];$("lastLine").textContent=L?"Latest: "+(ICON[L.type]||"")+" "+describe(L)+" · "+fmt(L.at):"No activity logged yet";
+    setText("nFeed",f);setText("nDiaper",di);setText("nSleep",dur(sl));setText("nPump",(Math.round(pz*10)/10)+" oz");since();drawTrends();var L=entries[0];$("lastLine").textContent=L?"Latest: "+(ICON[L.type]||"")+" "+describe(L)+" · "+fmt(L.at):"No activity logged yet";
 
     var box=$("list");box.textContent="";histFilterUI();
     if(!entries.length){var m=document.createElement("div");m.className="empty";m.textContent="Nothing logged yet. Tap Feed, Sleep or Diaper to add Dylan’s first entry.";box.appendChild(m);seen={};return}
@@ -226,13 +234,20 @@
 
   $("save").onclick=function(){
     $("err").textContent="";
-    var d={type:tab,note:$("note").value.trim(),who:whoNow(),by:editing?(editing.by||null):(me&&me.id||null),created:editing?(editing.created||Date.now()):Date.now()};
+    var d={type:tab,note:$("note").value.trim(),who:tab==="pump"?"mommy":whoNow(),by:editing?(editing.by||null):(me&&me.id||null),created:editing?(editing.created||Date.now()):Date.now()};
     if(tab==="feed"){
       d.at=new Date($("feedAt").value).getTime();d.kind=chipSel("feedKind");
       if(d.kind==="Breast"){var sd=chipSel("sideKind"),l=+$("minL").value||0,r=+$("minR").value||0,tot=sd==="Left"?l:sd==="Right"?r:l+r;d.side=sd;if(sd!=="Right"&&l)d.minL=l;if(sd!=="Left"&&r)d.minR=r;if(tot)d.minutes=tot}else{if(!$("feedMl").value){askOz();return}d.oz=Number($("feedMl").value);if(d.kind==="Formula"){if(!$("formulaBrand").value){$("formulaBrand").classList.add("bad");$("formulaBrand").focus();return}d.formulaBrand=$("formulaBrand").value}}
       if(d.kind!=="Breast"&&$("feedMin").value)d.minutes=Number($("feedMin").value);
     }else if(tab==="diaper"){
       d.at=new Date($("diaperAt").value).getTime();d.kind=chipSel("diaperKind");
+    }else if(tab==="pump"){
+      d.at=new Date($("pumpAt").value).getTime();
+      var psd=chipSel("pumpSide"),ozl=+$("pumpOzL").value||0,ozr=+$("pumpOzR").value||0;
+      if(psd==="Left")ozr=0;if(psd==="Right")ozl=0;
+      if(!(ozl+ozr>0)){askPumpOz();return}
+      d.side=psd;if(ozl)d.ozL=ozl;if(ozr)d.ozR=ozr;d.oz=Math.round((ozl+ozr)*10)/10;
+      var pms=$("pumpMinSel").value;if(pms==="custom"){var pc=Number($("pumpMin").value);if(!(pc>0)){$("err").textContent="Enter how many minutes you pumped, or choose 10 or 20.";return}d.minutes=pc}else if(pms)d.minutes=Number(pms);
     }else{
       var s=new Date($("sleepStart").value).getTime(),e=new Date($("sleepEnd").value).getTime();
       if(!(e>s)){$("err").textContent="Wake-up time must be after the time Dylan fell asleep.";return}
@@ -247,7 +262,7 @@
       closeSheet();
       if(ed){toast(delFail?"Saved, but the old entry is still listed. Please delete it.":LABEL[t]+" updated");openPanel("histSheet");setNavActive("navHistory")}
       else{var r=document.querySelector('.act[data-t="'+t+'"]').getBoundingClientRect();burst(r.left+r.width/2,r.top+30,BURST[t],10);toast(LABEL[t]+" saved")}
-      $("note").value="";$("feedMl").value="";$("feedMin").value="";$("minL").value="";$("minR").value="";
+      $("note").value="";$("feedMl").value="";$("feedMin").value="";$("minL").value="";$("minR").value="";$("pumpOzL").value="";$("pumpOzR").value="";$("pumpMin").value="";$("pumpMinSel").value="";
     }).catch(function(){
       $("saving").classList.remove("on");
       $("err").textContent="Couldn’t save. Check your connection and try again.";
@@ -294,10 +309,14 @@
       $("feedAt").value=toLocal(e.at);
     }else if(e.type==="diaper"){
       pick("diaperKind",e.kind||"Wet");$("diaperAt").value=toLocal(e.at);
+    }else if(e.type==="pump"){
+      var ps=e.side||"Both",oL=e.ozL,oR=e.ozR;pick("pumpSide",ps);
+      if(oL==null&&oR==null&&e.oz){if(ps==="Right")oR=e.oz;else oL=e.oz}
+      setOzSel("pumpOzL",oL);setOzSel("pumpOzR",oR);var pmn=e.minutes;$("pumpMinSel").value=!pmn?"":(pmn===10||pmn===20)?String(pmn):"custom";$("pumpMin").value=(pmn&&pmn!==10&&pmn!==20)?pmn:"";$("pumpAt").value=toLocal(e.at);
     }else{
       $("sleepStart").value=toLocal(e.start||e.at-(e.minutes||0)*60000);$("sleepEnd").value=toLocal(e.at);
     }
-    ["feedAt","diaperAt","sleepStart","sleepEnd"].forEach(function(i){$(i).sync&&$(i).sync()});
+    ["feedAt","diaperAt","sleepStart","sleepEnd","pumpAt"].forEach(function(i){$(i).sync&&$(i).sync()});
     sheetUI();
   }
   $("cancelEdit").onclick=function(){openPanel("histSheet");setNavActive("navHistory")};
@@ -307,9 +326,12 @@
     if(src){var im=document.createElement("img");im.src=src;im.alt="Dylan";b.appendChild(im)}else{var sp=document.createElement("span");sp.textContent="👶";b.appendChild(sp)}
   }
 
-  $("nowBtn").onclick=function(){openSheet("feed")};
-  function askOz(){var m=$("feedMl");m.classList.remove("bad");void m.offsetWidth;m.classList.add("bad");$("popMsg").textContent="Please choose how many oz Dylan drank";$("pop").classList.add("on")}
-  $("popOk").onclick=function(){$("pop").classList.remove("on");$("feedMl").focus()};
+  $("nowBtn").onclick=function(){openSheet("feed")};$("nowBtnP").onclick=function(){openSheet("pump")};
+  function askOz(){var m=$("feedMl");m.classList.remove("bad");void m.offsetWidth;m.classList.add("bad");popFocus="feedMl";$("popMsg").textContent="Please choose how many oz Dylan drank";$("pop").classList.add("on")}
+  var popFocus="feedMl";
+  function askPumpOz(){var ps=chipSel("pumpSide"),ids=ps==="Right"?["pumpOzR"]:ps==="Left"?["pumpOzL"]:["pumpOzL","pumpOzR"];ids.forEach(function(i){var m=$(i);m.classList.remove("bad");void m.offsetWidth;m.classList.add("bad")});popFocus=ids[0];$("popMsg").textContent="Please choose how many oz you pumped";$("pop").classList.add("on")}
+  function setOzSel(id,v){var sel=$(id);if(v==null||v===""||!(+v>0)){sel.value="";return}if(!Array.prototype.some.call(sel.options,function(o){return o.value!==""&&+o.value===+v})){var op=document.createElement("option");op.value=v;op.textContent=v+" oz";sel.appendChild(op)}sel.value=String(v)}
+  $("popOk").onclick=function(){$("pop").classList.remove("on");var t=$(popFocus);if(t)t.focus()};
   $("pop").addEventListener("click",function(e){if(e.target===$("pop"))$("pop").classList.remove("on")});
   $("feedMl").addEventListener("change",function(){this.classList.remove("bad")});
   $("formulaBrand").addEventListener("change",function(){this.classList.remove("bad")});
@@ -332,6 +354,9 @@
     var kind=chipSel("feedKind"),br=kind==="Breast",sl=!!settings.sleepStart&&!editing,sd=chipSel("sideKind");
     $("sideBox").classList.toggle("hide",!br);$("amtRow").classList.toggle("hide",br);$("formulaBox").classList.toggle("hide",kind!=="Formula");
     $("mL").classList.toggle("hide",sd==="Right");$("mR").classList.toggle("hide",sd==="Left");
+    var psd2=chipSel("pumpSide"),isPump=tab==="pump";$("pL").classList.toggle("hide",psd2==="Right");$("pR").classList.toggle("hide",psd2==="Left");
+    $("pumpMinBox").classList.toggle("hide",$("pumpMinSel").value!=="custom");
+    $("whoKind").classList.toggle("hide",isPump);$("whoKind").previousElementSibling.classList.toggle("hide",isPump);
     $("sleepLive").classList.toggle("hide",!sl);$("sleepIdle").classList.toggle("hide",sl||!!editing);
     $("f-sleep").querySelector(".row").classList.toggle("hide",sl);
     $("save").classList.toggle("hide",tab==="sleep"&&sl);tickSleep();
@@ -346,8 +371,10 @@
     w.addEventListener("change",write);nb.onclick=function(){inp.value=toLocal(Date.now());read()};
     inp.style.display="none";inp.parentNode.insertBefore(w,inp);inp.sync=read;read();
   }
-  ["feedAt","diaperAt","sleepStart","sleepEnd"].forEach(function(i){makeTP($(i))});
-  ["sideKind","whoKind"].forEach(function(id){$(id).addEventListener("click",function(e){if(!e.target.classList.contains("chip"))return;$(id).querySelectorAll(".chip").forEach(function(c){c.classList.remove("on")});e.target.classList.add("on");sheetUI()})});
+  ["pumpOzL","pumpOzR"].forEach(function(id){var s=$(id);s.appendChild(new Option("Choose oz…",""));for(var v=.5;v<=12;v+=.5){var o=document.createElement("option");o.value=v;o.textContent=v+" oz";s.appendChild(o)}s.addEventListener("change",function(){this.classList.remove("bad")})});
+  $("pumpMinSel").addEventListener("change",function(){sheetUI();if(this.value==="custom")$("pumpMin").focus()});
+  ["feedAt","diaperAt","sleepStart","sleepEnd","pumpAt"].forEach(function(i){makeTP($(i))});
+  ["sideKind","whoKind","pumpSide"].forEach(function(id){$(id).addEventListener("click",function(e){if(!e.target.classList.contains("chip"))return;$(id).querySelectorAll(".chip").forEach(function(c){c.classList.remove("on")});e.target.classList.add("on");sheetUI()})});
   $("feedKind").addEventListener("click",function(e){var c=e.target.closest(".chip");if(!c)return;this.querySelectorAll(".chip").forEach(function(x){x.classList.toggle("on",x===c)});if(chipSel("feedKind")==="Breast")setWho("mommy");sheetUI()});
   $("manageVitaminsHome").onclick=function(){renderVitamins();openPanel("vitaminsSheet")};
   $("dutyChips").addEventListener("click",function(e){
@@ -381,10 +408,11 @@
   $("sleepBar").onclick=function(){openSheet("sleep")};
   var trTab="feeds";
   function dayData(){
-    var o=[];for(var i=13;i>=0;i--){var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);o.push({t:d.getTime(),lab:d.toLocaleDateString([],{month:"numeric",day:"numeric"}),feeds:0,oz:0,bmin:0,sleep:0,wet:0,dirty:0,mom:0,dad:0})}
+    var o=[];for(var i=13;i>=0;i--){var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);o.push({t:d.getTime(),lab:d.toLocaleDateString([],{month:"numeric",day:"numeric"}),feeds:0,oz:0,bmin:0,pump:0,sleep:0,wet:0,dirty:0,mom:0,dad:0})}
     entries.forEach(function(e){
       var j=-1;o.forEach(function(x,i){if(e.at>=x.t)j=i});if(j<0)return;var x=o[j],k=(e.kind||"").toLowerCase();
-      if(e.type==="feed"){x.feeds++;if(k==="breast")x.bmin+=e.minutes||0;else x.oz+=e.oz||(e.ml?e.ml/29.5735:0)}
+      if(e.type==="pump")x.pump+=Number(e.oz)||0;
+      else if(e.type==="feed"){x.feeds++;if(k==="breast")x.bmin+=e.minutes||0;else x.oz+=e.oz||(e.ml?e.ml/29.5735:0)}
       else if(e.type==="sleep")x.sleep+=(e.minutes||0)/60;
       else{if(k.indexOf("wet")>=0)x.wet++;if(k.indexOf("dirty")>=0)x.dirty++}
       if(e.who){if(e.who==="daddy")x.dad++;else x.mom++}
@@ -407,12 +435,12 @@
   }
   function drawTrends(){
     var D=dayData(),k=trTab,labs=D.map(function(d){return d.lab}),t=D[D.length-1],h="",v="";
-    var full=D.slice(0,D.length-1).filter(function(d){return d.feeds||d.sleep||d.wet||d.dirty});
+    var full=D.slice(0,D.length-1).filter(function(d){return d.feeds||d.sleep||d.wet||d.dirty||d.pump});
     function av(f){return full.length?full.reduce(function(a,d){return a+d[f]},0)/full.length:null}
     function r(n){return Math.round(n*10)/10}
     function col(f){return D.map(function(d){return r(d[f])})}
     function mx(a,b){return Math.max(b||0,Math.ceil(Math.max.apply(null,a)*1.15)||4)}
-    var F=col("feeds"),S=col("sleep"),W=col("wet"),O=col("oz"),B=col("bmin"),a;
+    var F=col("feeds"),S=col("sleep"),W=col("wet"),O=col("oz"),B=col("bmin"),P=col("pump"),a;
     var none="Log a few days to see averages and patterns here.";
     if(k==="feeds"){
       a=av("feeds");h='<p class="cap">Feeds per day · last 14 days (illustrative, not a target)</p>'+bars(F,labs,mx(F,0),null,"var(--feed)");
@@ -420,6 +448,9 @@
     }else if(k==="sleep"){
       a=av("sleep");h='<p class="cap">Sleep hours per day · last 14 days</p>'+bars(S,labs,mx(S,0),null,"var(--sleep)");
       v=a==null?none:"Average recorded sleep: "+r(a)+" hours per day across the previous days. Sleep needs vary with age and from baby to baby.";
+    }else if(k==="pump"){
+      a=av("pump");h='<p class="cap">Pumped milk per day (oz) · last 14 days</p>'+bars(P,labs,mx(P,0),null,"var(--pump)");
+      v=a==null?none:"Average recorded pumping: "+r(a)+" oz per day across the previous days. Output varies a lot from day to day and session to session.";
     }else if(k==="diaper"){
       a=av("wet");var b=av("dirty");h='<p class="cap">Wet diapers per day · last 14 days</p>'+bars(W,labs,mx(W,0),null,"var(--diaper)");
       v=a==null?none:"Average recorded wet diapers: "+r(a)+" per day; dirty diapers: "+r(b)+" per day. These counts are for tracking only; ask your pediatrician what is expected at Dylan’s age.";
@@ -434,9 +465,9 @@
   $("trendsSlot").appendChild(document.querySelector(".card2"));$("histSlot").appendChild($("list"));
   function dailySummary(){
     var start=new Date();start.setHours(0,0,0,0);var todays=entries.filter(function(e){return Number(e.at)>=start.getTime()});
-    var f=0,d=0,mins=0,wet=0,dirty=0,oz=0,nurse=0;
-    todays.forEach(function(e){if(e.type==="feed"){f++;if((e.kind||"").toLowerCase()==="breast")nurse+=e.minutes||0;else oz+=Number(e.oz)||0}else if(e.type==="sleep")mins+=Number(e.minutes)||0;else if(e.type==="diaper"){d++;var k=(e.kind||"").toLowerCase();if(k.indexOf("wet")>=0)wet++;if(k.indexOf("dirty")>=0)dirty++}});
-    $("summaryContent").innerHTML='<div class="summary-grid"><div class="summary-tile"><b>'+f+'</b><small>Feeds</small></div><div class="summary-tile"><b>'+dur(mins)+'</b><small>Logged sleep</small></div><div class="summary-tile"><b>'+wet+'</b><small>Wet diapers</small></div><div class="summary-tile"><b>'+dirty+'</b><small>Dirty diapers</small></div></div><p class="settings-note">Bottle / pumped milk logged: '+Math.round(oz*10)/10+' oz · Breastfeeding time logged: '+nurse+' min · Total diaper changes: '+d+'.</p><p class="settings-note">This summary reflects entries recorded today in Dylan’s log. It may be incomplete if a caregiver used another device or entries were not synced.</p>';
+    var f=0,d=0,mins=0,wet=0,dirty=0,oz=0,nurse=0,pz=0;
+    todays.forEach(function(e){if(e.type==="feed"){f++;if((e.kind||"").toLowerCase()==="breast")nurse+=e.minutes||0;else oz+=Number(e.oz)||0}else if(e.type==="sleep")mins+=Number(e.minutes)||0;else if(e.type==="pump")pz+=Number(e.oz)||0;else if(e.type==="diaper"){d++;var k=(e.kind||"").toLowerCase();if(k.indexOf("wet")>=0)wet++;if(k.indexOf("dirty")>=0)dirty++}});
+    $("summaryContent").innerHTML='<div class="summary-grid"><div class="summary-tile"><b>'+f+'</b><small>Feeds</small></div><div class="summary-tile"><b>'+dur(mins)+'</b><small>Logged sleep</small></div><div class="summary-tile"><b>'+wet+'</b><small>Wet diapers</small></div><div class="summary-tile"><b>'+dirty+'</b><small>Dirty diapers</small></div></div><p class="settings-note">Bottle / pumped milk logged: '+Math.round(oz*10)/10+' oz · Pumped: '+Math.round(pz*10)/10+' oz · Breastfeeding time logged: '+nurse+' min · Total diaper changes: '+d+'.</p><p class="settings-note">This summary reflects entries recorded today in Dylan’s log. It may be incomplete if a caregiver used another device or entries were not synced.</p>';
   }
   function downloadFile(name,type,content){var blob=new Blob([content],{type:type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},1500)}
   function exportBackup(){var payload={app:"Dylan’s Log",version:"3.14",exportedAt:new Date().toISOString(),entries:entries,settings:settings};downloadFile("dylan-log-backup-"+new Date().toISOString().slice(0,10)+".json","application/json",JSON.stringify(payload,null,2));toast("Backup exported")}
@@ -448,6 +479,19 @@
   $("moreSettings").onclick=openSettings;
   function todayKey(){var d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
   function vitaminItems(){var items=Array.isArray(settings.vitamins)?settings.vitamins:[];var progressToday=settings.vitaminsProgressDate===todayKey()||settings.vitaminsDoneDate===todayKey();return progressToday?items:items.map(function(v){return Object.assign({},v,{done:false})})}
+  // Evening nudge: from 8 PM the card shows "due today", from 10 PM "last call" (device local time)
+  var vitState="";
+  function vitHour(){var n=new Date();return n.getHours()+n.getMinutes()/60}
+  function vitaminUrgency(){
+    var home=$("vitaminHome");if(!home)return;
+    var items=vitaminItems(),pending=items.filter(function(v){return !v.done}).length,hrs=vitHour(),state="";
+    if(items.length&&pending){if(hrs>=22)state="late";else if(hrs>=20)state="soon"}
+    var changed=state!==vitState;vitState=state;
+    home.classList.toggle("vit-soon",state==="soon");home.classList.toggle("vit-late",state==="late");
+    if(state)$("vitaminHomeStatus").textContent=pending+(pending===1?" vitamin":" vitamins")+" still to give · day ends in "+dur(Math.max(1,(24-hrs)*60));
+    else if(changed)renderVitamins();
+  }
+  setInterval(vitaminUrgency,60000);
   var vitaminSaving=false;
   function setVitaminSaving(on){
     vitaminSaving=!!on;
@@ -546,6 +590,7 @@
     $("vitaminsDone").textContent=done?"✓ Today’s checklist is complete":"Mark all as done for today";
     $("vitaminsDone").disabled=!items.length||done;
     $("vitaminStatus").textContent=done?"All listed vitamins marked done for today.":total?completed+" of "+total+" completed · "+(total-completed)+" remaining.":"Your checklist will appear here once you add an item.";
+    vitaminUrgency();
   }
   $("moreVitamins").onclick=function(){renderVitamins();openPanel("vitaminsSheet")};
   renderVitamins();
@@ -624,6 +669,11 @@
     var m=Number(e.target.dataset&&e.target.dataset.m);if(!m||!db)return;
     settings.gapMin=m;markGap();updateNext();
     db.doc("settings/baby").set(Object.assign({},settings,{gapMin:m})).then(function(){toast("Next feeding set to every "+dur(m))}).catch(function(){toast("Couldn’t save the interval. Check your connection.")});
+  });
+  $("gapChipsP").addEventListener("click",function(e){
+    var m=Number(e.target.dataset&&e.target.dataset.m);if(!m||!db)return;
+    settings.pumpGapMin=m;markGap();updateNext();
+    db.doc("settings/baby").set(Object.assign({},settings,{pumpGapMin:m})).then(function(){toast("Next pumping set to every "+dur(m))}).catch(function(){toast("Couldn’t save the interval. Check your connection.")});
   });
   function startApp(){
     if(started)return;started=true;
