@@ -863,3 +863,33 @@ if ("serviceWorker" in navigator) {
   });
 }
 
+// Ask before exiting the installed app (Android back swipe / back button).
+// Back first closes any open panel or dialog; only from the home screen does it ask "Exit?".
+// Note: swiping the app away from the recent-apps screen or pressing Home cannot be intercepted by any web app.
+(function(){
+  var standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||window.navigator.standalone===true;
+  if(!standalone||!window.history||!history.pushState)return;
+  var box=document.getElementById("exitConfirm"),stay=document.getElementById("exitConfirmStay"),leave=document.getElementById("exitConfirmLeave");
+  if(!box||!stay||!leave)return;
+  var armed=false,leaving=false;
+  function arm(){if(armed)return;armed=true;try{history.pushState({dylanGuard:1},"")}catch(e){}}
+  // Browsers ignore history entries added before the first tap, so arm on first interaction.
+  ["pointerdown","touchstart","keydown"].forEach(function(ev){window.addEventListener(ev,arm,{passive:true})});
+  function showExit(){box.classList.add("on");box.setAttribute("aria-hidden","false");stay.focus()}
+  function hideExit(){box.classList.remove("on");box.setAttribute("aria-hidden","true")}
+  window.addEventListener("popstate",function(){
+    if(leaving)return;
+    armed=false;
+    var vc=document.getElementById("vitaminConfirm");
+    if(box.classList.contains("on")){hideExit();arm();return}                       // back while asking = stay
+    if(vc&&vc.classList.contains("on")){document.getElementById("vitaminConfirmCancel").click();arm();return}
+    if(document.querySelector("#sheet.on,.sh.on")){var b=document.getElementById("back");if(b)b.click();arm();return}
+    showExit();                                                                        // home screen: ask first
+  });
+  stay.onclick=function(){hideExit();arm()};
+  leave.onclick=function(){
+    leaving=true;hideExit();
+    history.back();                                                                    // leave the app
+    setTimeout(function(){try{window.close()}catch(e){}},300);
+  };
+})();
