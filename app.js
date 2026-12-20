@@ -4,7 +4,7 @@
 
   // Menu icons: light/dark pairs in ./icons/menu/ (home-light.png, home-dark.png, trends-light.png, ...)
   // Change MENU_ICON_EXT if your files are svg/webp/jpg.
-  var MENU_ICON_DIR="./icons/menu/",MENU_ICON_EXT="png";
+  var MENU_ICON_DIR="./icons/menu/",MENU_ICON_EXT="webp";
   var MENU_ICON_NAME={navHome:"home",navTrends:"trends",navHistory:"history",navMore:"more"};
   function menuIconSrc(id,dark){return MENU_ICON_DIR+MENU_ICON_NAME[id]+"-"+(dark?"dark":"light")+"."+MENU_ICON_EXT}
 
