@@ -14,7 +14,7 @@
   var BURST={feed:["🍼","💛","✨"],sleep:["🌙","⭐","💤"],diaper:["💧","💚","✨"],pump:["💧","💗","✨"]};
   var settings={gapMin:120},db=null,me=null,assets=null,tab="feed",entries=[],started=false,seen=null,last={feed:-1,sleep:-1,diaper:-1,pump:-1};
   var $=function(id){return document.getElementById(id)};
-  $("verTxt").textContent="Dylan’s Log · v3.21";
+  $("verTxt").textContent="Dylan’s Log · v3.22";
   var THEME_KEY="dylanlog-theme-v1",PHOTO_KEY="dylanlog-photo-v1";
   function themeIsDark(){
     var explicit=document.documentElement.getAttribute("data-theme");
