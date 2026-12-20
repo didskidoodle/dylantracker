@@ -14,7 +14,7 @@
   var BURST={feed:["🍼","💛","✨"],sleep:["🌙","⭐","💤"],diaper:["💧","💚","✨"],pump:["💧","💗","✨"]};
   var settings={gapMin:120},db=null,me=null,assets=null,tab="feed",entries=[],started=false,seen=null,last={feed:-1,sleep:-1,diaper:-1,pump:-1};
   var $=function(id){return document.getElementById(id)};
-  $("verTxt").textContent="Dylan’s Log · v3.22";
+  $("verTxt").textContent="Dylan’s Log · v3.25";
   var THEME_KEY="dylanlog-theme-v1",PHOTO_KEY="dylanlog-photo-v1";
   function themeIsDark(){
     var explicit=document.documentElement.getAttribute("data-theme");
@@ -200,12 +200,12 @@
 
   function render(){
     var d0=new Date();d0.setHours(0,0,0,0);var s0=d0.getTime();
-    var f=0,di=0,sl=0,pz=0;last={feed:-1,sleep:-1,diaper:-1,pump:-1};
+    var f=0,di=0,sl=0,pz=0,pc=0;last={feed:-1,sleep:-1,diaper:-1,pump:-1};
     entries.forEach(function(e){
       if(e.at>last[e.type])last[e.type]=e.at;
-      if(e.at>=s0){if(e.type==="feed")f++;else if(e.type==="diaper")di++;else if(e.type==="sleep")sl+=e.minutes||0;else if(e.type==="pump")pz+=Number(e.oz)||0}
+      if(e.at>=s0){if(e.type==="feed")f++;else if(e.type==="diaper")di++;else if(e.type==="sleep")sl+=e.minutes||0;else if(e.type==="pump"){pz+=Number(e.oz)||0;pc++}}
     });
-    setText("nFeed",f);setText("nDiaper",di);setText("nSleep",dur(sl));setText("nPump",(Math.round(pz*10)/10)+" oz");since();drawTrends();var L=entries[0];$("lastLine").textContent=L?"Latest: "+(ICON[L.type]||"")+" "+describe(L)+" · "+fmt(L.at):"No activity logged yet";
+    setText("nFeed",f);setText("nDiaper",di);setText("nSleep",dur(sl));setText("nPump",(Math.round(pz*10)/10)+" oz · "+pc+"×");since();drawTrends();var L=entries[0];$("lastLine").textContent=L?"Latest: "+(ICON[L.type]||"")+" "+describe(L)+" · "+fmt(L.at):"No activity logged yet";
 
     var box=$("list");box.textContent="";histFilterUI();
     if(!entries.length){var m=document.createElement("div");m.className="empty";m.textContent="Nothing logged yet. Tap Feed, Sleep or Diaper to add Dylan’s first entry.";box.appendChild(m);seen={};return}
@@ -864,33 +864,32 @@ if ("serviceWorker" in navigator) {
 }
 
 // Ask before exiting the installed app (Android back swipe / back button).
-// Back first closes any open panel or dialog; only from the home screen does it ask "Exit?".
-// Note: swiping the app away from the recent-apps screen or pressing Home cannot be intercepted by any web app.
+// Back first closes any open panel or dialog. From the home screen the first back swipe shows
+// "Swipe back once more to exit"; a second swipe lets the phone close the app.
+// (A web app cannot close itself, so the real exit has to be the phone's own back gesture.)
+// Swiping the app away from the recent-apps screen or pressing Home cannot be intercepted.
 (function(){
   var standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||window.navigator.standalone===true;
   if(!standalone||!window.history||!history.pushState)return;
-  var box=document.getElementById("exitConfirm"),stay=document.getElementById("exitConfirmStay"),leave=document.getElementById("exitConfirmLeave");
-  if(!box||!stay||!leave)return;
-  var armed=false,leaving=false;
-  function arm(){if(armed||leaving||box.classList.contains("on"))return;armed=true;try{history.pushState({dylanGuard:1},"")}catch(e){}}
+  var box=document.getElementById("exitConfirm"),stay=document.getElementById("exitConfirmStay");
+  if(!box||!stay)return;
+  var armed=false,exitTimer=null;
+  function arm(){if(armed||box.classList.contains("on"))return;armed=true;try{history.pushState({dylanGuard:1},"")}catch(e){}}
   // Browsers ignore history entries added before the first tap, so arm on first interaction.
   ["pointerdown","touchstart","keydown"].forEach(function(ev){window.addEventListener(ev,arm,{passive:true})});
-  function showExit(){box.classList.add("on");box.setAttribute("aria-hidden","false");stay.focus()}
-  function hideExit(){box.classList.remove("on");box.setAttribute("aria-hidden","true")}
+  function showExit(){
+    box.classList.add("on");box.setAttribute("aria-hidden","false");stay.focus();
+    clearTimeout(exitTimer);exitTimer=setTimeout(function(){hideExit();arm()},4000);   // no second swipe: carry on
+  }
+  function hideExit(){clearTimeout(exitTimer);box.classList.remove("on");box.setAttribute("aria-hidden","true")}
   window.addEventListener("popstate",function(){
-    if(leaving)return;
     armed=false;
     var vc=document.getElementById("vitaminConfirm");
-    if(box.classList.contains("on")){hideExit();arm();return}                       // back while asking = stay
+    if(box.classList.contains("on")){hideExit();arm();return}
     if(vc&&vc.classList.contains("on")){document.getElementById("vitaminConfirmCancel").click();arm();return}
     if(document.querySelector("#sheet.on,.sh.on")){var b=document.getElementById("back");if(b)b.click();arm();return}
-    showExit();                                                                        // home screen: ask first
+    showExit();   // home screen: ask; the next back swipe closes the app
   });
   stay.onclick=function(){hideExit();arm()};
-  leave.onclick=function(){
-    leaving=true;hideExit();
-    history.back();                                                                    // leave the app
-    setTimeout(function(){try{window.close()}catch(e){}},300);
-    setTimeout(function(){leaving=false;armed=false},1500);                            // still here? re-arm so the prompt keeps working
-  };
+  box.addEventListener("click",function(e){if(e.target===box){hideExit();arm()}});
 })();
