@@ -571,3 +571,15 @@ body{transition:background .6s}
 /* Pump tile: oz and times pumped today share one line, so the text is a little smaller */
 #nPump{font-size:.88rem;line-height:1.4;white-space:nowrap}
 @media(max-width:340px){#nPump{font-size:.78rem}}
+
+/* History: type filter */
+.hf-types{margin-top:9px;gap:6px}
+.hist-filter .tchip{padding:5px 10px;font-size:.74rem}
+.tchip[data-t="feed"]{--c:var(--feed)}
+.tchip[data-t="sleep"]{--c:var(--sleep)}
+.tchip[data-t="diaper"]{--c:var(--diaper)}
+.tchip[data-t="pump"]{--c:var(--pump)}
+.tchip[data-t="all"].on{background:var(--btn);border-color:var(--btn);color:var(--btnink)}
+.tchip.on{transform:none}
+.tc{margin-left:5px;font-weight:900;opacity:.8}
+.tc:empty{display:none}
