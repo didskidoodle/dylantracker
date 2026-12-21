@@ -14,7 +14,7 @@
   var BURST={feed:["🍼","💛","✨"],sleep:["🌙","⭐","💤"],diaper:["💧","💚","✨"],pump:["💧","💗","✨"]};
   var settings={gapMin:120},db=null,me=null,assets=null,tab="feed",entries=[],started=false,seen=null,last={feed:-1,sleep:-1,diaper:-1,pump:-1};
   var $=function(id){return document.getElementById(id)};
-  $("verTxt").textContent="Dylan’s Log · v3.25";
+  $("verTxt").textContent="Dylan’s Log · v3.26";
   var THEME_KEY="dylanlog-theme-v1",PHOTO_KEY="dylanlog-photo-v1";
   function themeIsDark(){
     var explicit=document.documentElement.getAttribute("data-theme");
@@ -149,7 +149,7 @@
 
   // sheet
   function resetTimes(){var n=Date.now();$("feedAt").value=toLocal(n);$("diaperAt").value=toLocal(n);$("sleepEnd").value=toLocal(n);$("sleepStart").value=toLocal(n-3600000);$("pumpAt").value=toLocal(n)}
-  var editing=null,histDay=null;
+  var editing=null,histDay=null,histType=null;
   function openSheet(t,keep){
     if(!keep){editing=null;$("cancelEdit").classList.add("hide")}
     tab=t;$("sheet").style.setProperty("--c","var(--"+t+")");
@@ -208,11 +208,15 @@
     setText("nFeed",f);setText("nDiaper",di);setText("nSleep",dur(sl));setText("nPump",(Math.round(pz*10)/10)+" oz · "+pc+"×");since();drawTrends();var L=entries[0];$("lastLine").textContent=L?"Latest: "+(ICON[L.type]||"")+" "+describe(L)+" · "+fmt(L.at):"No activity logged yet";
 
     var box=$("list");box.textContent="";histFilterUI();
-    if(!entries.length){var m=document.createElement("div");m.className="empty";m.textContent="Nothing logged yet. Tap Feed, Sleep or Diaper to add Dylan’s first entry.";box.appendChild(m);seen={};return}
+    if(!entries.length){var m=document.createElement("div");m.className="empty";m.textContent="Nothing logged yet. Tap Feed, Sleep, Diaper or Pump to add Dylan’s first entry.";box.appendChild(m);seen={};return}
     var first=seen===null;var now={};entries.forEach(function(e){now[e.id]=1});
-    var view=histDay?entries.filter(function(e){return dayKeyOf(e.at)===histDay}):entries.slice(0,50);
-    $("hfMeta").textContent=histDay?histDayLabel(histDay)+" · "+view.length+" "+(view.length===1?"entry":"entries"):"Showing the latest "+view.length+" entries";
-    if(!view.length){var m2=document.createElement("div");m2.className="empty";m2.textContent="Nothing logged on this day.";box.appendChild(m2);seen=now;return}
+    var dayList=histDay?entries.filter(function(e){return dayKeyOf(e.at)===histDay}):entries,cnt={feed:0,sleep:0,diaper:0,pump:0};
+    dayList.forEach(function(e){if(cnt[e.type]!=null)cnt[e.type]++});
+    document.querySelectorAll("#histTypes .tc").forEach(function(s){s.textContent=histDay?cnt[s.parentNode.dataset.t]:""});
+    var base=histType?dayList.filter(function(e){return e.type===histType}):dayList;
+    var view=histDay?base:base.slice(0,50),n=view.length,tl=histType?histType+" ":"",noun=n===1?"entry":"entries";
+    $("hfMeta").textContent=histDay?histDayLabel(histDay)+" · "+n+" "+tl+noun:"Showing the latest "+n+" "+tl+noun;
+    if(!n){var m2=document.createElement("div");m2.className="empty";m2.textContent=histDay?(histType?"No "+histType+" entries on this day.":"Nothing logged on this day."):(histType?"No "+histType+" entries logged yet.":"Nothing logged yet.");box.appendChild(m2);seen=now;return}
     view.forEach(function(e){
       var row=document.createElement("div");row.className="item "+e.type;if(!first&&!seen[e.id])row.classList.add("pop");
       var ic=document.createElement("span");ic.className="bub";ic.textContent=ICON[e.type]||"•";
@@ -277,9 +281,11 @@
   function histFilterUI(){
     var tk=dayKeyOf(Date.now()),yk=shiftDay(tk,-1);
     document.querySelectorAll("#histChips .chip").forEach(function(c){var h=c.dataset.h;c.classList.toggle("on",(h==="all"&&!histDay)||(h==="today"&&histDay===tk)||(h==="yest"&&histDay===yk))});
+    document.querySelectorAll("#histTypes .chip").forEach(function(c){c.classList.toggle("on",(c.dataset.t==="all"&&!histType)||c.dataset.t===histType)});
     $("hfDate").value=histDay||"";$("hfDate").max=tk;$("hfNext").disabled=!histDay||histDay>=tk;
   }
   $("histChips").addEventListener("click",function(e){var h=e.target.dataset&&e.target.dataset.h;if(!h)return;var tk=dayKeyOf(Date.now());setHistDay(h==="all"?null:h==="today"?tk:shiftDay(tk,-1))});
+  $("histTypes").addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".chip");if(!b)return;var t=b.dataset.t;histType=t==="all"?null:t;render()});
   $("hfDate").addEventListener("change",function(){setHistDay(this.value||null)});
   $("hfPrev").onclick=function(){setHistDay(histDay?shiftDay(histDay,-1):dayKeyOf(Date.now()))};
   $("hfNext").onclick=function(){if(histDay&&histDay<dayKeyOf(Date.now()))setHistDay(shiftDay(histDay,1))};
