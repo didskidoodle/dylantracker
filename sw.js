@@ -1,5 +1,5 @@
 // Bump this number whenever you change any cached file so phones pick up the update.
-const CACHE_NAME = "dylan-log-v14";
+const CACHE_NAME = "dylan-log-v15";
 
 // Keep in sync with MENU_ICON_EXT in app.js
 const MENU_ICON_EXT = "webp";
