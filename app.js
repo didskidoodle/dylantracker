@@ -14,7 +14,7 @@
   var BURST={feed:["🍼","💛","✨"],sleep:["🌙","⭐","💤"],diaper:["💧","💚","✨"],pump:["💧","💗","✨"]};
   var settings={gapMin:120},db=null,me=null,assets=null,tab="feed",entries=[],started=false,seen=null,last={feed:-1,sleep:-1,diaper:-1,pump:-1};
   var $=function(id){return document.getElementById(id)};
-  $("verTxt").textContent="Dylan’s Log · v3.26";
+  $("verTxt").textContent="Dylan’s Log · v3.27";
   var THEME_KEY="dylanlog-theme-v1",PHOTO_KEY="dylanlog-photo-v1";
   function themeIsDark(){
     var explicit=document.documentElement.getAttribute("data-theme");
@@ -191,7 +191,7 @@
     document.querySelectorAll("#gapChips .chip").forEach(function(c){c.classList.toggle("on",Number(c.dataset.m)===settings.gapMin)});
     document.querySelectorAll("#gapChipsP .chip").forEach(function(c){c.classList.toggle("on",Number(c.dataset.m)===(settings.pumpGapMin||180))});
   }
-  function since(){updateNext();updateMood();
+  function since(){updateNext();updateMood();renderMeds();
     ["feed","sleep","diaper","pump"].forEach(function(t){
       var l="l"+t[0].toUpperCase()+t.slice(1);
       $(l).textContent=(t==="sleep"&&settings.sleepStart)?"😴 "+dur((Date.now()-settings.sleepStart)/60000)+" so far":last[t]>0?ago(last[t]):"none yet";
@@ -267,9 +267,9 @@
       if(ed){toast(delFail?"Saved, but the old entry is still listed. Please delete it.":LABEL[t]+" updated");openPanel("histSheet");setNavActive("navHistory")}
       else{var r=document.querySelector('.act[data-t="'+t+'"]').getBoundingClientRect();burst(r.left+r.width/2,r.top+30,BURST[t],10);toast(LABEL[t]+" saved")}
       $("note").value="";$("feedMl").value="";$("feedMin").value="";$("minL").value="";$("minR").value="";$("pumpOzL").value="";$("pumpOzR").value="";$("pumpMin").value="";$("pumpMinSel").value="";
-    }).catch(function(){
+    }).catch(function(x){
       $("saving").classList.remove("on");
-      $("err").textContent="Couldn’t save. Check your connection and try again.";
+      $("err").textContent="Couldn’t save: "+((x&&x.message)||"unknown error");
     }).then(function(){$("save").disabled=false});
   };
 
@@ -609,6 +609,68 @@
     var items=vitaminItems().map(function(v){return Object.assign({},v,{done:true})});
     setVitaminSaving(true);saveSet({vitamins:items,vitaminsProgressDate:todayKey(),vitaminsDoneDate:todayKey()}).then(function(){setVitaminSaving(false);renderVitamins();toast("Vitamins done for today 💛")}).catch(function(){setVitaminSaving(false);toast("Couldn’t save vitamin status")});
   };
+  // ---- Medicine (kept apart from vitamins) ----
+  var medBusy=false;
+  function medList(){return Array.isArray(settings.medicines)?settings.medicines:[]}
+  function clock(t){var p=t.split(":"),d=new Date();d.setHours(+p[0],+p[1],0,0);return d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}
+  function isToday(ms){return new Date(ms).toDateString()===new Date().toDateString()}
+  function medEl(tag,cls,text){var e=document.createElement(tag);e.className=cls;if(text)e.textContent=text;return e}
+  function medWrite(next,msg){
+    var old=medList();medBusy=true;renderMeds();
+    return saveSet({medicines:next}).then(function(){toast(msg);return true}).catch(function(){settings.medicines=old;toast("Medicine not saved. Check your connection.");return false}).then(function(ok){medBusy=false;renderMeds();return ok});
+  }
+  // Get the latest records first, so one parent sees a dose the other already gave.
+  function medChange(id,change){
+    if(!db||medBusy)return;medBusy=true;renderMeds();
+    (db.ping?db.ping():Promise.resolve()).then(function(){
+      medBusy=false;
+      var next=medList().slice(),i=next.findIndex(function(m){return m.id===id});
+      if(i<0){renderMeds();return}
+      var m=Object.assign({},next[i]),msg=change(m,next,i);
+      if(msg)medWrite(next,msg);else renderMeds();
+    }).catch(function(){medBusy=false;renderMeds();toast("Couldn’t check the latest doses. Try again when online.")});
+  }
+  function medTap(id,slot){
+    medChange(id,function(m,next,i){
+      var log=(m.log||[]).slice(),given=slot&&log.find(function(x){return x.slot===slot&&isToday(x.at)}),last=log[log.length-1];
+      if(given){
+        if(!confirm(m.name+" was marked given at "+fmt(given.at)+". Undo it?"))return;
+        log.splice(log.indexOf(given),1);
+      }else{
+        if(!confirm("Mark "+m.name+(m.dose?" ("+m.dose+")":"")+" as given now?"+(last?"\n\nLast given: "+fmt(last.at):"")))return;
+        log.push({at:Date.now(),slot:slot||"",by:me&&me.id||""});
+      }
+      m.log=log.slice(-12);next[i]=m;return given?"Dose undone":"Dose recorded";
+    });
+  }
+  function renderMeds(){
+    var box=$("medList");box.textContent="";
+    if(!medList().length)box.appendChild(medEl("p","med-empty","No medicines listed."));
+    medList().forEach(function(m){
+      var row=medEl("div","med"),top=medEl("div","med-top"),info=medEl("div",""),log=m.log||[],last=log[log.length-1];
+      info.appendChild(medEl("b","",m.name));if(m.dose)info.appendChild(medEl("small","",m.dose));
+      info.appendChild(medEl("small","",last?"Last given "+fmt(last.at):"Not given yet"));
+      var del=medEl("button","med-del","Remove");del.type="button";del.disabled=medBusy;
+      del.onclick=function(){medChange(m.id,function(x,next,i){if(!confirm("Remove "+x.name+" and its dose times?"))return;next.splice(i,1);return "Medicine removed"})};
+      top.appendChild(info);top.appendChild(del);row.appendChild(top);
+      var slots=medEl("div","med-slots");
+      (m.times.length?m.times:[""]).forEach(function(t){
+        var done=t&&log.find(function(x){return x.slot===t&&isToday(x.at)}),due=t&&!done&&new Date().toTimeString().slice(0,5)>=t;
+        var b=medEl("button","med-slot"+(done?" done":due?" due":""),!t?"Give now":clock(t)+(done?" · given ✓":due?" · due":""));
+        b.type="button";b.disabled=medBusy;b.onclick=function(){medTap(m.id,t)};slots.appendChild(b);
+      });
+      row.appendChild(slots);box.appendChild(row);
+    });
+    $("medSave").disabled=medBusy;
+  }
+  $("medSave").onclick=function(){
+    var name=$("medName").value.trim();if(!name){toast("Enter the medicine name");return}
+    if(!db||medBusy)return;
+    var ids=["medT1","medT2","medT3","medT4"],times=ids.map(function(i){return $(i).value}).filter(function(t,i,a){return t&&a.indexOf(t)===i}).sort();
+    medWrite(medList().concat([{id:"m"+Date.now().toString(36),name:name,dose:$("medDose").value.trim(),times:times,log:[]}]),"Medicine added").then(function(ok){
+      if(!ok)return;["medName","medDose"].concat(ids).forEach(function(i){$(i).value=""});$("medAdd").open=false;
+    });
+  };
   function setNavActive(id){["navHome","navHistory","navTrends","navMore"].forEach(function(k){var b=$(k),on=k===id;b.classList.toggle("active",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")})}
   $("navHome").onclick=function(){setNavActive("navHome");closeSheet();window.scrollTo({top:0,behavior:"smooth"})};
   $("navHistory").onclick=function(){setNavActive("navHistory");openPanel("histSheet")};
@@ -695,7 +757,7 @@
     db.doc("settings/baby").onSnapshot(function(s){var d=(s.exists&&s.data())||{};settings=Object.assign({gapMin:120},d);
       // auto-set On duty from the username (once per app open)
       if(!startApp.auto){startApp.auto=1;var mid=me&&me.id;if((mid==="mommy"||mid==="daddy")&&settings.duty!==mid){settings.duty=mid;saveSet({duty:mid}).catch(function(){})}}
-      setAvatar(null);markGap();updateNext();paintSky();dutyUI();tickSleep();since();renderVitamins()},function(){});
+      setAvatar(null);markGap();updateNext();paintSky();dutyUI();tickSleep();since();renderVitamins();renderMeds()},function(){});
     setInterval(since,30000);
   }
   $("enter").onclick=function(e){burst(e.clientX,e.clientY,["⭐","🌙","✨"],8);startApp()};
