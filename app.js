@@ -227,7 +227,11 @@
       var x=document.createElement("button");x.className="x";x.textContent="Delete";
       x.onclick=function(){
         if(x.dataset.sure!=="1"){x.dataset.sure="1";x.textContent="Sure?";setTimeout(function(){x.dataset.sure="0";x.textContent="Delete"},3000);return}
-        db.doc("babylogs/"+e.id).delete().catch(function(){toast("Couldn’t delete. Check your connection.")});
+        x.disabled=true;showSaving(e.type,"Deleting entry…");
+        db.doc("babylogs/"+e.id).delete()
+          .then(function(){return db.ping?db.ping().catch(function(){}):null})
+          .then(hideSaving).then(function(){toast("Entry deleted")})
+          .catch(function(){$("saving").classList.remove("on");x.disabled=false;toast("Couldn’t delete. Check your connection.")});
       };
       var ed=document.createElement("button");ed.className="x ed";ed.type="button";ed.textContent="Edit";ed.setAttribute("aria-label","Edit this entry");ed.onclick=function(){startEdit(e)};
       var acts=document.createElement("div");acts.className="acts";acts.appendChild(ed);acts.appendChild(x);
@@ -615,20 +619,21 @@
   function clock(t){var p=t.split(":"),d=new Date();d.setHours(+p[0],+p[1],0,0);return d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}
   function isToday(ms){return new Date(ms).toDateString()===new Date().toDateString()}
   function medEl(tag,cls,text){var e=document.createElement(tag);e.className=cls;if(text)e.textContent=text;return e}
+  function medLoad(text){showSaving("sleep",text);$("svBox").style.setProperty("--c","#3b82c4")}
   function medWrite(next,msg){
-    var old=medList();medBusy=true;renderMeds();
-    return saveSet({medicines:next}).then(function(){toast(msg);return true}).catch(function(){settings.medicines=old;toast("Medicine not saved. Check your connection.");return false}).then(function(ok){medBusy=false;renderMeds();return ok});
+    var old=medList();medBusy=true;renderMeds();if(!$("saving").classList.contains("on"))medLoad("Saving medicine…");
+    return saveSet({medicines:next}).then(function(){return hideSaving().then(function(){toast(msg);return true})}).catch(function(){settings.medicines=old;$("saving").classList.remove("on");toast("Medicine not saved. Check your connection.");return false}).then(function(ok){medBusy=false;renderMeds();return ok});
   }
   // Get the latest records first, so one parent sees a dose the other already gave.
-  function medChange(id,change){
-    if(!db||medBusy)return;medBusy=true;renderMeds();
+  function medChange(id,change,loading){
+    if(!db||medBusy)return;medBusy=true;renderMeds();if(loading)medLoad(loading);
     (db.ping?db.ping():Promise.resolve()).then(function(){
       medBusy=false;
       var next=medList().slice(),i=next.findIndex(function(m){return m.id===id});
-      if(i<0){renderMeds();return}
+      if(i<0){$("saving").classList.remove("on");renderMeds();return}
       var m=Object.assign({},next[i]),msg=change(m,next,i);
-      if(msg)medWrite(next,msg);else renderMeds();
-    }).catch(function(){medBusy=false;renderMeds();toast("Couldn’t check the latest doses. Try again when online.")});
+      if(msg)medWrite(next,msg);else{$("saving").classList.remove("on");renderMeds()}
+    }).catch(function(){medBusy=false;$("saving").classList.remove("on");renderMeds();toast("Couldn’t check the latest doses. Try again when online.")});
   }
   var medYes=null;
   function medAsk(title,msg,yes,fn){$("medPopTitle").textContent=title;$("medPopMsg").textContent=msg;$("medPopYes").textContent=yes;medYes=fn;$("medPop").classList.add("on");$("medPopNo").focus()}
@@ -649,7 +654,7 @@
           if(JSON.stringify(l)!==seenLog){toast("The doses just changed. Please check and tap again.");return}
           if(given)l=l.filter(function(x){return !(x.at===given.at&&x.slot===given.slot)});else l.push({at:Date.now(),slot:slot||"",by:me&&me.id||""});
           now.log=l.slice(-12);next[i]=now;return given?"Dose undone":"Dose recorded";
-        })});
+        },"Saving the dose…")});
     });
   }
   function medMinsLeft(t){var p=t.split(":"),d=new Date();d.setHours(+p[0],+p[1],0,0);return (d.getTime()-Date.now())/60000}
@@ -670,7 +675,7 @@
       info.appendChild(medEl("b","",m.name));if(m.dose)info.appendChild(medEl("small","",m.dose));
       info.appendChild(medEl("small","",last?"Last given "+fmt(last.at):"Not given yet"));
       var del=medEl("button","med-del","Remove");del.type="button";del.disabled=medBusy;
-      del.onclick=function(){medAsk("Remove medicine?","Remove "+m.name+" and its dose times?","Yes, remove",function(){medChange(m.id,function(x,next,i){next.splice(i,1);return "Medicine removed"})})};
+      del.onclick=function(){medAsk("Remove medicine?","Remove "+m.name+" and its dose times?","Yes, remove",function(){medChange(m.id,function(x,next,i){next.splice(i,1);return "Medicine removed"},"Removing medicine…")})};
       top.appendChild(info);top.appendChild(del);row.appendChild(top);
       var slots=medEl("div","med-slots");
       (m.times.length?m.times:[""]).forEach(function(t){
