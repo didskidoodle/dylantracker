@@ -630,18 +630,37 @@
       if(msg)medWrite(next,msg);else renderMeds();
     }).catch(function(){medBusy=false;renderMeds();toast("Couldn’t check the latest doses. Try again when online.")});
   }
+  var medYes=null;
+  function medAsk(title,msg,yes,fn){$("medPopTitle").textContent=title;$("medPopMsg").textContent=msg;$("medPopYes").textContent=yes;medYes=fn;$("medPop").classList.add("on");$("medPopNo").focus()}
+  function medClose(){$("medPop").classList.remove("on");medYes=null}
+  $("medPopNo").onclick=medClose;
+  $("medPopYes").onclick=function(){var fn=medYes;medClose();if(fn)fn()};
+  $("medPop").addEventListener("click",function(e){if(e.target===$("medPop"))medClose()});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")medClose()});
   function medTap(id,slot){
-    medChange(id,function(m,next,i){
-      var log=(m.log||[]).slice(),given=slot&&log.find(function(x){return x.slot===slot&&isToday(x.at)}),last=log[log.length-1];
-      if(given){
-        if(!confirm(m.name+" was marked given at "+fmt(given.at)+". Undo it?"))return;
-        log.splice(log.indexOf(given),1);
-      }else{
-        if(!confirm("Mark "+m.name+(m.dose?" ("+m.dose+")":"")+" as given now?"+(last?"\n\nLast given: "+fmt(last.at):"")))return;
-        log.push({at:Date.now(),slot:slot||"",by:me&&me.id||""});
-      }
-      m.log=log.slice(-12);next[i]=m;return given?"Dose undone":"Dose recorded";
+    medChange(id,function(m){
+      var log=m.log||[],last=log[log.length-1],seenLog=JSON.stringify(log);
+      var given=slot&&log.find(function(x){return x.slot===slot&&isToday(x.at)});
+      medAsk(given?"Undo this dose?":"Mark medicine as given?",
+        given?m.name+" was marked given at "+fmt(given.at)+".":m.name+(m.dose?" · "+m.dose:"")+(last?"\nLast given: "+fmt(last.at):"\nNot given before"),
+        given?"Yes, undo":"Yes, given",
+        function(){medChange(id,function(now,next,i){
+          var l=(now.log||[]).slice();
+          if(JSON.stringify(l)!==seenLog){toast("The doses just changed. Please check and tap again.");return}
+          if(given)l=l.filter(function(x){return !(x.at===given.at&&x.slot===given.slot)});else l.push({at:Date.now(),slot:slot||"",by:me&&me.id||""});
+          now.log=l.slice(-12);next[i]=now;return given?"Dose undone":"Dose recorded";
+        })});
     });
+  }
+  function medMinsLeft(t){var p=t.split(":"),d=new Date();d.setHours(+p[0],+p[1],0,0);return (d.getTime()-Date.now())/60000}
+  // Glow when a dose is within 30 minutes, shake when its time has passed.
+  function medUrgency(){
+    var soon=false,late=false;
+    medList().forEach(function(m){(m.times||[]).forEach(function(t){
+      if((m.log||[]).some(function(x){return x.slot===t&&isToday(x.at)}))return;
+      var left=medMinsLeft(t);if(left<=0)late=true;else if(left<=30)soon=true;
+    })});
+    $("meds").classList.toggle("late",late);$("meds").classList.toggle("soon",soon&&!late);
   }
   function renderMeds(){
     var box=$("medList");box.textContent="";
@@ -651,17 +670,17 @@
       info.appendChild(medEl("b","",m.name));if(m.dose)info.appendChild(medEl("small","",m.dose));
       info.appendChild(medEl("small","",last?"Last given "+fmt(last.at):"Not given yet"));
       var del=medEl("button","med-del","Remove");del.type="button";del.disabled=medBusy;
-      del.onclick=function(){medChange(m.id,function(x,next,i){if(!confirm("Remove "+x.name+" and its dose times?"))return;next.splice(i,1);return "Medicine removed"})};
+      del.onclick=function(){medAsk("Remove medicine?","Remove "+m.name+" and its dose times?","Yes, remove",function(){medChange(m.id,function(x,next,i){next.splice(i,1);return "Medicine removed"})})};
       top.appendChild(info);top.appendChild(del);row.appendChild(top);
       var slots=medEl("div","med-slots");
       (m.times.length?m.times:[""]).forEach(function(t){
-        var done=t&&log.find(function(x){return x.slot===t&&isToday(x.at)}),due=t&&!done&&new Date().toTimeString().slice(0,5)>=t;
-        var b=medEl("button","med-slot"+(done?" done":due?" due":""),!t?"Give now":clock(t)+(done?" · given ✓":due?" · due":""));
+        var done=t&&log.find(function(x){return x.slot===t&&isToday(x.at)}),due=t&&!done&&medMinsLeft(t)<=30;
+        var b=medEl("button","med-slot"+(done?" done":due?" due":""),!t?"Give now":clock(t)+(done?" · given ✓":due?(medMinsLeft(t)>0?" · soon":" · due"):""));
         b.type="button";b.disabled=medBusy;b.onclick=function(){medTap(m.id,t)};slots.appendChild(b);
       });
       row.appendChild(slots);box.appendChild(row);
     });
-    $("medSave").disabled=medBusy;
+    $("medSave").disabled=medBusy;medUrgency();
   }
   $("medSave").onclick=function(){
     var name=$("medName").value.trim();if(!name){toast("Enter the medicine name");return}
