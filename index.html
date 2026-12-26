@@ -111,6 +111,17 @@
         <div class="vitamin-home-progress"><div class="vitamin-progress-track" role="progressbar" aria-label="Daily vitamins completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="vitaminHomeProgressTrack"><div class="vitamin-progress-fill" id="vitaminHomeProgress"></div></div></div>
         <div id="vitaminHomeList" class="vitamin-home-list"><div class="vitamin-home-empty"><i>＋</i><span>Add recommended vitamins to create a daily reminder list.</span></div></div>
       </section>
+      <section class="meds" id="meds" aria-label="Medicine">
+        <h3>Medicine</h3>
+        <div id="medList"></div>
+        <details id="medAdd"><summary>Add a medicine</summary>
+          <label for="medName">Name</label><input id="medName" maxlength="40" placeholder="e.g. Paracetamol drops">
+          <label for="medDose">Dose from your doctor</label><input id="medDose" maxlength="40" placeholder="as written on the prescription">
+          <label for="medT1">Times each day (leave blank if only when needed)</label>
+          <div class="med-times"><input type="time" id="medT1" aria-label="Time 1"><input type="time" id="medT2" aria-label="Time 2"><input type="time" id="medT3" aria-label="Time 3"><input type="time" id="medT4" aria-label="Time 4"></div>
+          <button type="button" class="med-btn" id="medSave">Save medicine</button>
+        </details>
+      </section>
       <section class="care-status" aria-label="Caregiver on duty and latest activity">
         <div class="care-status-top">
           <div class="care-duty">
