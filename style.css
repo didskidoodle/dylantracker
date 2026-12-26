@@ -583,3 +583,20 @@ body{transition:background .6s}
 .tchip.on{transform:none}
 .tc{margin-left:5px;font-weight:900;opacity:.8}
 .tc:empty{display:none}
+
+/* Medicine: teal prescription label, distinct from vitamins */
+.meds{--med:#0f8b8d;margin:12px 0;padding:14px;background:var(--card);color:var(--ink);border:2px solid var(--med);border-top-width:10px;border-radius:10px}
+.meds h3{margin:0 0 6px}
+.med{padding:10px 0;border-bottom:1px dashed var(--med)}
+.med-top{display:flex;justify-content:space-between;gap:8px}
+.med small{display:block;color:var(--mute)}
+.med-del{background:none;border:0;color:var(--mute);text-decoration:underline;align-self:start}
+.med-slots,.med-times{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.med-slot,.med-btn{min-height:44px;padding:8px 14px;border-radius:8px;border:2px solid var(--med);background:none;color:var(--ink);font-weight:700}
+.med-slot.due{border-color:#e07a1f;background:rgba(224,122,31,.18)}
+.med-slot.done,.med-btn{background:var(--med);color:#fff}
+.meds summary{padding:10px 0 0;font-weight:700;cursor:pointer}
+.meds label{display:block;margin:10px 0 4px}
+.meds input{box-sizing:border-box;width:100%;min-height:44px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+.med-times input{width:calc(50% - 4px)}
+.med-btn{width:100%;margin-top:10px}
