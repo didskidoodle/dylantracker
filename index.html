@@ -122,6 +122,27 @@
           <button type="button" class="med-btn" id="medSave">Save medicine</button>
         </details>
       </section>
+      <section class="meds" id="tummy" aria-label="Tummy time">
+        <h3>🐢 Tummy time</h3>
+        <div class="care-big" id="tmBig">0m today</div>
+        <small class="care-sub" id="tmSub"></small>
+        <label for="tmGoal">How many times a day?</label><select id="tmGoal" class="sel"><option value="0">No target</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select>
+        <button type="button" class="med-btn" id="tmGo">Start tummy time</button>
+        <div class="care-row"><button type="button" class="med-slot" id="tmAdd">+ 5 min (already done)</button><button type="button" class="med-slot" id="tmUndo">Undo last</button><button type="button" class="med-slot hide" id="tmCancel">Cancel timer</button></div>
+      </section>
+      <section class="meds" id="formula" aria-label="Formula supply">
+        <h3>🥫 Formula supply</h3>
+        <div class="care-big" id="fmBig">Not set up</div>
+        <small class="care-sub" id="fmSub">Add your current can to get a reminder to buy.</small>
+        <div class="care-row"><button type="button" class="med-slot hide" id="fmOpen">Opened a new can</button><button type="button" class="med-slot hide" id="fmBought">Bought 1 can</button></div>
+        <details id="fmEdit"><summary>Set up or correct</summary>
+          <label for="fmFrac">How full is the open can?</label><select id="fmFrac" class="sel"><option value="1">Full, just opened</option><option value="0.75">About 3/4</option><option value="0.5">About half</option><option value="0.25">About 1/4</option></select>
+          <label for="fmSpare">Unopened cans at home</label><input id="fmSpare" type="number" min="0" inputmode="numeric">
+          <label for="fmMl">ml of milk one can makes (leave blank if you don’t know)</label><input id="fmMl" type="number" min="1" inputmode="numeric" placeholder="the app can learn this">
+          <label for="fmWarn">Remind me when this many days are left</label><input id="fmWarn" type="number" min="1" inputmode="numeric" value="3">
+          <button type="button" class="med-btn" id="fmSave">Save formula</button>
+        </details>
+      </section>
       <section class="care-status" aria-label="Caregiver on duty and latest activity">
         <div class="care-status-top">
           <div class="care-duty">
@@ -238,7 +259,7 @@
     <button type="button" id="moreHealth" disabled style="opacity:.55"><span>🩺</span>Health records<small>Planned for a future update</small></button>
   </div>
   <div class="account-area">
-    <div class="account-meta"><span>App version</span><b id="verTxt">Dylan’s Log · v3.14</b></div>
+    <div class="account-meta"><span>App version</span><b id="verTxt">Dylan’s Log · v3.30</b></div>
     <div class="account-meta"><span>Account</span><b>Signed in to Dylan’s Log</b></div>
     <button id="logout" class="account-signout hide" type="button">Sign out</button>
   </div>
