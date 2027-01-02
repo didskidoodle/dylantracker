@@ -611,3 +611,13 @@ body{transition:background .6s}
 .meds.soon{--c:var(--feed);--vc:var(--feed);animation:nextGlow 2.2s ease-in-out infinite}
 .meds.late{--c:#e0566b;--vc:#e0566b;animation:nextGlowLate 1.1s ease-in-out infinite,nextShake 5s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.meds.soon,.meds.late{animation:none;border-color:var(--c)}}
+
+/* Tummy time and formula supply */
+.care-big{margin-top:6px;font-family:Fredoka,sans-serif;font-size:1.4rem}
+.care-sub{display:block;color:var(--mute);font-size:.72rem}
+#tummy label{display:block;margin:10px 0 4px;font-size:.75rem;font-weight:800;color:var(--mute)}
+.care-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#tummy .hide,#formula .hide{display:none}
+/* Follow the on-duty theme instead of the medicine blue */
+#tummy,#formula{--med:var(--accent)}
+#tummy .med-btn,#formula .med-btn{background:var(--btn);color:var(--btnink)}
