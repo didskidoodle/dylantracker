@@ -14,7 +14,7 @@
   var BURST={feed:["🍼","💛","✨"],sleep:["🌙","⭐","💤"],diaper:["💧","💚","✨"],pump:["💧","💗","✨"]};
   var settings={gapMin:120},db=null,me=null,assets=null,tab="feed",entries=[],started=false,seen=null,last={feed:-1,sleep:-1,diaper:-1,pump:-1};
   var $=function(id){return document.getElementById(id)};
-  $("verTxt").textContent="Dylan’s Log · v3.30";
+  $("verTxt").textContent="Dylan’s Log · v3.34";
   var THEME_KEY="dylanlog-theme-v1",PHOTO_KEY="dylanlog-photo-v1";
   function themeIsDark(){
     var explicit=document.documentElement.getAttribute("data-theme");
@@ -801,27 +801,51 @@
   function tummyWith(sec){
     return tummyLog().filter(function(x){return Date.now()-x.at<7*DAY}).concat([{at:Date.now(),sec:sec}]).slice(-60);
   }
+  function tummyLen(){return (settings.tummyLen||3)*60000}
+  var tummyRang=0;
+  function renderCountdown(){
+    var start=settings.tummyStart;$("tummyBar").classList.toggle("hide",!start);
+    if(!start){if($("tummySheet").classList.contains("on"))closeSheet();return}
+    var left=start+tummyLen()-Date.now(),over=left<=0,text=over?"Time’s up!":durS(left+999);
+    $("tbTime").textContent=$("tsClock").textContent=text;
+    $("tbNote").textContent=over?"Tap to save tummy time":"Tummy time · tap to open";
+    $("tsNote").textContent=over?"Tap save to record "+dur(tummyLen()/60000)+".":"Stay with Dylan while he is on his tummy.";
+    $("tsStop").textContent=over?"Save tummy time":"Stop early and save";
+    // Buzz once, and only if it just ended while the app is open.
+    if(over&&tummyRang!==start&&left>-5000){tummyRang=start;toast("Tummy time is done 🐢");if(navigator.vibrate)navigator.vibrate([300,150,300])}
+  }
   function renderTummy(){
+    renderCountdown();$("tmLen").value=String(settings.tummyLen||3);
     var start=settings.tummyStart,today=tummyLog().filter(function(x){return isToday(x.at)});
     var total=today.reduce(function(a,x){return a+x.sec},0),last=tummyLog()[tummyLog().length-1];
     var goal=settings.tummyGoal||0,done=today.length;
     $("tmGoal").value=String(goal);
-    $("tmBig").textContent=start?durS(Date.now()-start):goal?done+" of "+goal+(goal===1?" time":" times")+(done>=goal?" ✓":""):dur(total/60)+" today";
+    $("tmBig").textContent=start?$("tbTime").textContent:goal?done+" of "+goal+(goal===1?" time":" times")+(done>=goal?" ✓":""):dur(total/60)+" today";
     $("tmSub").textContent=start?"Timer running · "+dur(total/60)+" done earlier today":(goal?dur(total/60)+" today":today.length+(today.length===1?" session":" sessions"))+(last?" · last "+ago(last.at):"")+" · only while awake and watched";
-    $("tmGo").textContent=start?"Stop and save":"Start tummy time";
-    $("tmAdd").classList.toggle("hide",!!start);$("tmUndo").classList.toggle("hide",!!start||!last);$("tmCancel").classList.toggle("hide",!start);
+    $("tmGo").textContent=start?"Open countdown":"Start tummy time";
+    $("tmAdd").classList.toggle("hide",!!start);$("tmUndo").classList.toggle("hide",!!start||!last);
   }
   $("tmGoal").onchange=function(){var n=+this.value;careSave(function(){return {tummyGoal:n}},"Target saved")};
+  $("tmLen").onchange=function(){var n=+this.value;careSave(function(){return {tummyLen:n}},"Countdown set")};
   $("tmGo").onclick=function(){
-    var seen=settings.tummyStart;
-    function go(){careSave(function(){
-      if(settings.tummyStart!==seen){toast("The timer just changed. Please check and tap again.");return null}
-      if(!seen)return {tummyStart:Date.now()};
-      return {tummyStart:null,tummy:tummyWith(Math.max(1,Math.round((Date.now()-seen)/1000)))};
-    },seen?"Tummy time saved":"Tummy time started")}
-    if(seen&&Date.now()-seen>30*60000)medAsk("Save this long session?","The timer has run for "+dur((Date.now()-seen)/60000)+". If you forgot to stop it, tap Not yet, then Cancel timer.","Yes, save",go);else go();
+    if(settings.tummyStart){openPanel("tummySheet");return}
+    var len=+$("tmLen").value;
+    careSave(function(){
+      if(settings.tummyStart)return null;
+      setTimeout(function(){if(settings.tummyStart)openPanel("tummySheet")},0);
+      return {tummyStart:Date.now(),tummyLen:len};
+    },"Tummy time started");
   };
-  $("tmCancel").onclick=function(){careSave(function(){return {tummyStart:null}},"Timer cancelled")};
+  $("tummyBar").onclick=function(){openPanel("tummySheet")};
+  $("tsStop").onclick=function(){
+    var seen=settings.tummyStart;
+    careSave(function(){
+      if(!seen||settings.tummyStart!==seen)return null;
+      // A forgotten timer never records more than the countdown length.
+      return {tummyStart:null,tummy:tummyWith(Math.max(1,Math.round(Math.min(Date.now()-seen,tummyLen())/1000)))};
+    },"Tummy time saved");
+  };
+  $("tsCancel").onclick=function(){careSave(function(){return {tummyStart:null}},"Timer cancelled")};
   $("tmAdd").onclick=function(){careSave(function(){return {tummy:tummyWith(300)}},"Added 5 minutes")};
   $("tmUndo").onclick=function(){medAsk("Undo last tummy time?","This removes the most recent session.","Yes, remove",function(){careSave(function(){return {tummy:tummyLog().slice(0,-1)}},"Removed")})};
 
@@ -872,6 +896,48 @@
   },"New can started")})};
   setInterval(function(){if(settings.tummyStart)renderTummy()},1000);
   setInterval(renderCare,60000);
+
+  // ---- Care cards fold to one line; tap a title to open ----
+  var FOLD_KEY="dylanlog-open-v1",openCards={};
+  try{openCards=JSON.parse(localStorage.getItem(FOLD_KEY))||{}}catch(e){}
+  var folds=[["vitaminHome",".vitamin-home-head"],["meds","h3"],["tummy","h3"],["formula","h3"]].map(function(c){
+    var box=$(c[0]),head=box.querySelector(c[1]),sum=medEl("span","fold-sum");
+    box.classList.add("fold");head.classList.add("fold-head");head.appendChild(sum);
+    head.setAttribute("role","button");head.tabIndex=0;
+    function set(on){box.classList.toggle("unfold",on);head.setAttribute("aria-expanded",on?"true":"false")}
+    function flip(e){
+      if(e.target.closest("button:not(.fold-head)"))return;
+      e.preventDefault();var on=!box.classList.contains("unfold");set(on);openCards[c[0]]=on;
+      try{localStorage.setItem(FOLD_KEY,JSON.stringify(openCards))}catch(x){}
+    }
+    head.addEventListener("click",flip);
+    head.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" ")flip(e)});
+    set(!!openCards[c[0]]);
+    return sum;
+  });
+  function foldSummaries(){
+    var m=$("meds").classList,n=medList().length,goal=settings.tummyGoal||0;
+    var today=tummyLog().filter(function(x){return isToday(x.at)});
+    var f=formulaNow(),big=$("fmBig").textContent;
+    // [headline, caption, progress 0-1 or null]
+    var v=$("vitaminHomeCount").textContent.split("/").map(Number);
+    var slots=$("medList").querySelectorAll(".med-slot"),given=$("medList").querySelectorAll(".med-slot.done");
+    var mins=today.reduce(function(a,x){return a+x.sec},0)/60;
+    var buy=$("formula").classList.contains("soon"),days=big.match(/About (\d+ days?)/);
+    var info=[
+      v[1]?[v[0]+" of "+v[1],"given today",v[0]/v[1]]:["Set up","tap to add",null],
+      [m.contains("late")?"Due now":m.contains("soon")?"Due soon":n?n+" listed":"None",slots.length?given.length+" of "+slots.length+" doses":"added",slots.length?given.length/slots.length:null],
+      settings.tummyStart?[$("tbTime").textContent,"counting down",null]:goal?[today.length+" of "+goal,"times today",Math.min(1,today.length/goal)]:[dur(mins),"today",null],
+      !f?["Set up","tap to start",null]:[buy?"Buy now":days?days[1]:f.spare+" spare",buy?"running low":days?"left":"unopened",f.canMl?Math.max(0,f.frac-formulaMl(f.since)/f.canMl):null]
+    ];
+    folds.forEach(function(s,i){
+      var x=info[i],html="<strong></strong><small></small>"+(x[2]===null?"":"<i></i>");
+      if(s.dataset.k===x.join("|"))return;s.dataset.k=x.join("|");
+      s.innerHTML=html;s.firstChild.textContent=x[0];s.children[1].textContent=x[1];
+      if(x[2]!==null)s.lastChild.style.setProperty("--p",Math.round(x[2]*100)+"%");
+    });
+  }
+  setInterval(foldSummaries,1000);foldSummaries();
 
   // ---- Google Sheets database (via Apps Script, with login token) ----
   function sheetsDb(URL){
