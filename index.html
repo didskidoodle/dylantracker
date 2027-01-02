@@ -88,6 +88,7 @@
   <section id="app" class="hide">
     <div class="sec">
       <button class="sleepbar hide" id="sleepBar" aria-label="Dylan is sleeping. Tap to open the sleep timer"><span style="font-size:1.5rem">😴</span><span class="sbt"><b id="sbTime">0m 00s</b><small>Sleeping · tap when he wakes</small></span></button>
+      <button class="sleepbar hide" id="tummyBar" aria-label="Tummy time is running. Tap to open the countdown"><span style="font-size:1.5rem">🐢</span><span class="sbt"><b id="tbTime">0m 00s</b><small id="tbNote">Tummy time · tap to open</small></span></button>
       <div class="next-pair">
         <div class="next" id="next">
           <div class="rwrap"><svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="trk" cx="60" cy="60" r="52"/><circle class="prg" id="prg" cx="60" cy="60" r="52"/></svg><span>🍼</span></div>
@@ -106,13 +107,14 @@
         <button class="act diaper" data-t="diaper"><svg class="ic" viewBox="0 0 48 48"><path d="M6 14h36v10c0 10-8 18-18 18S6 34 6 24z" fill="var(--c)"/><path d="M6 14h36v6H6z" fill="#fff" opacity=".45"/><circle cx="24" cy="30" r="3.5" fill="#fff" opacity=".8"/></svg><b>Diaper</b><span class="n" id="nDiaper">0</span><small id="lDiaper">&nbsp;</small></button>
         <button class="act pump" data-t="pump"><svg class="ic" viewBox="0 0 48 48"><path d="M24 5c7 9.5 12 15 12 22a12 12 0 0 1-24 0c0-7 5-12.5 12-22z" fill="var(--c)"/><path d="M17 28a7 7 0 0 0 5 6.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"/></svg><b>Pump</b><span class="n" id="nPump">0 oz · 0×</span><small id="lPump">&nbsp;</small></button>
       </div>
+      <div class="care-grid">
       <section class="vitamin-home" id="vitaminHome" aria-label="Daily vitamins">
-        <div class="vitamin-home-head"><div><b><span class="vit-emoji">💊</span> Daily vitamins</b><small id="vitaminHomeStatus">Your daily care checklist</small></div><div class="vitamin-home-tools"><strong id="vitaminHomeCount">0 / 0</strong><span class="vitamin-save-indicator" id="vitaminHomeSaving"><i class="vitamin-spinner"></i>Saving</span><button type="button" id="manageVitaminsHome">Edit</button></div></div>
+        <div class="vitamin-home-head"><div><b><span class="vit-emoji care-ic">💊</span> Daily vitamins</b><small id="vitaminHomeStatus">Your daily care checklist</small></div><div class="vitamin-home-tools"><strong id="vitaminHomeCount">0 / 0</strong><span class="vitamin-save-indicator" id="vitaminHomeSaving"><i class="vitamin-spinner"></i>Saving</span><button type="button" id="manageVitaminsHome">Edit</button></div></div>
         <div class="vitamin-home-progress"><div class="vitamin-progress-track" role="progressbar" aria-label="Daily vitamins completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="vitaminHomeProgressTrack"><div class="vitamin-progress-fill" id="vitaminHomeProgress"></div></div></div>
         <div id="vitaminHomeList" class="vitamin-home-list"><div class="vitamin-home-empty"><i>＋</i><span>Add recommended vitamins to create a daily reminder list.</span></div></div>
       </section>
       <section class="meds" id="meds" aria-label="Medicine">
-        <h3>🩺 Medicine</h3>
+        <h3><span class="care-ic">🩺</span> Medicine</h3>
         <div id="medList"></div>
         <details id="medAdd"><summary>Add a medicine</summary>
           <label for="medName">Name</label><input id="medName" maxlength="40" placeholder="e.g. Paracetamol drops">
@@ -123,15 +125,16 @@
         </details>
       </section>
       <section class="meds" id="tummy" aria-label="Tummy time">
-        <h3>🐢 Tummy time</h3>
+        <h3><span class="care-ic">🐢</span> Tummy time</h3>
         <div class="care-big" id="tmBig">0m today</div>
         <small class="care-sub" id="tmSub"></small>
         <label for="tmGoal">How many times a day?</label><select id="tmGoal" class="sel"><option value="0">No target</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select>
+        <label for="tmLen">Countdown length</label><select id="tmLen" class="sel"><option value="1">1 minute</option><option value="2">2 minutes</option><option value="3">3 minutes</option><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option></select>
         <button type="button" class="med-btn" id="tmGo">Start tummy time</button>
-        <div class="care-row"><button type="button" class="med-slot" id="tmAdd">+ 5 min (already done)</button><button type="button" class="med-slot" id="tmUndo">Undo last</button><button type="button" class="med-slot hide" id="tmCancel">Cancel timer</button></div>
+        <div class="care-row"><button type="button" class="med-slot" id="tmAdd">+ 5 min (already done)</button><button type="button" class="med-slot" id="tmUndo">Undo last</button></div>
       </section>
       <section class="meds" id="formula" aria-label="Formula supply">
-        <h3>🥫 Formula supply</h3>
+        <h3><span class="care-ic">🥫</span> Formula supply</h3>
         <div class="care-big" id="fmBig">Not set up</div>
         <small class="care-sub" id="fmSub">Add your current can to get a reminder to buy.</small>
         <div class="care-row"><button type="button" class="med-slot hide" id="fmOpen">Opened a new can</button><button type="button" class="med-slot hide" id="fmBought">Bought 1 can</button></div>
@@ -143,6 +146,7 @@
           <button type="button" class="med-btn" id="fmSave">Save formula</button>
         </details>
       </section>
+      </div>
       <section class="care-status" aria-label="Caregiver on duty and latest activity">
         <div class="care-status-top">
           <div class="care-duty">
@@ -237,6 +241,11 @@
   <button class="save hide" id="cancelEdit" type="button" style="background:var(--bg);color:var(--ink);border:1px solid var(--line);margin-top:8px">Cancel</button>
   <div class="err" id="err" role="alert"></div>
 </div>
+<div class="sh" id="tummySheet" style="--c:#f08a3c" role="dialog" aria-modal="true" aria-label="Tummy time countdown"><h3>Tummy time 🐢</h3>
+  <div class="clockbig" id="tsClock">0m 00s</div><p id="tsNote" style="text-align:center;margin:0 0 12px;color:var(--mute)"></p>
+  <button class="save" id="tsStop">Stop and save</button>
+  <button class="save" id="tsCancel" style="background:var(--bg);color:var(--ink);border:1px solid var(--line);margin-top:8px">Cancel timer</button>
+  <button class="save" data-close style="background:transparent;color:var(--mute)">Hide (keeps counting)</button></div>
 <div class="sh" id="trendsSheet" style="--c:var(--sleep)"><h3>Dylan’s trends 📈</h3><div id="trendsSlot"></div><button class="save" data-close>Close</button></div>
 <div class="sh" id="histSheet" style="--c:var(--feed)"><h3>History 📖</h3>
   <div class="hist-filter" id="histFilter">
@@ -259,7 +268,7 @@
     <button type="button" id="moreHealth" disabled style="opacity:.55"><span>🩺</span>Health records<small>Planned for a future update</small></button>
   </div>
   <div class="account-area">
-    <div class="account-meta"><span>App version</span><b id="verTxt">Dylan’s Log · v3.30</b></div>
+    <div class="account-meta"><span>App version</span><b id="verTxt">Dylan’s Log · v3.34</b></div>
     <div class="account-meta"><span>Account</span><b>Signed in to Dylan’s Log</b></div>
     <button id="logout" class="account-signout hide" type="button">Sign out</button>
   </div>
