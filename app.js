@@ -14,7 +14,7 @@
   var BURST={feed:["🍼","💛","✨"],sleep:["🌙","⭐","💤"],diaper:["💧","💚","✨"],pump:["💧","💗","✨"]};
   var settings={gapMin:120},db=null,me=null,assets=null,tab="feed",entries=[],started=false,seen=null,last={feed:-1,sleep:-1,diaper:-1,pump:-1};
   var $=function(id){return document.getElementById(id)};
-  $("verTxt").textContent="Dylan’s Log · v3.27";
+  $("verTxt").textContent="Dylan’s Log · v3.30";
   var THEME_KEY="dylanlog-theme-v1",PHOTO_KEY="dylanlog-photo-v1";
   function themeIsDark(){
     var explicit=document.documentElement.getAttribute("data-theme");
@@ -776,15 +776,102 @@
     db.collection("babylogs").orderBy("at","desc").limit(300).onSnapshot(function(snap){
       clearTimeout(timer);
       entries=snap.docs.map(function(d){var x=d.data()||{};x.id=d.id;return x});
-      render();
+      render();renderFormula();
     },function(){clearTimeout(timer);$("list").textContent="Couldn’t load entries."});
     db.doc("settings/baby").onSnapshot(function(s){var d=(s.exists&&s.data())||{};settings=Object.assign({gapMin:120},d);
       // auto-set On duty from the username (once per app open)
       if(!startApp.auto){startApp.auto=1;var mid=me&&me.id;if((mid==="mommy"||mid==="daddy")&&settings.duty!==mid){settings.duty=mid;saveSet({duty:mid}).catch(function(){})}}
-      setAvatar(null);markGap();updateNext();paintSky();dutyUI();tickSleep();since();renderVitamins();renderMeds()},function(){});
+      setAvatar(null);markGap();updateNext();paintSky();dutyUI();tickSleep();since();renderVitamins();renderMeds();renderCare()},function(){});
     setInterval(since,30000);
   }
   $("enter").onclick=function(e){burst(e.clientX,e.clientY,["⭐","🌙","✨"],8);startApp()};
+
+  // ---- Tummy time and formula supply (saved in the shared settings) ----
+  var careBusy=false,DAY=86400000;
+  // Get the latest records first, so one parent doesn't overwrite the other.
+  function careSave(make,msg){
+    if(!db||careBusy)return;careBusy=true;
+    (db.ping?db.ping():Promise.resolve()).then(function(){
+      var patch=make();if(!patch){careBusy=false;renderCare();return}
+      var old=settings;
+      return saveSet(patch).then(function(){careBusy=false;renderCare();toast(msg)},function(e){settings=old;throw e});
+    }).catch(function(){careBusy=false;renderCare();toast("Not saved. Check your connection.")});
+  }
+  function tummyLog(){return Array.isArray(settings.tummy)?settings.tummy:[]}
+  function tummyWith(sec){
+    return tummyLog().filter(function(x){return Date.now()-x.at<7*DAY}).concat([{at:Date.now(),sec:sec}]).slice(-60);
+  }
+  function renderTummy(){
+    var start=settings.tummyStart,today=tummyLog().filter(function(x){return isToday(x.at)});
+    var total=today.reduce(function(a,x){return a+x.sec},0),last=tummyLog()[tummyLog().length-1];
+    var goal=settings.tummyGoal||0,done=today.length;
+    $("tmGoal").value=String(goal);
+    $("tmBig").textContent=start?durS(Date.now()-start):goal?done+" of "+goal+(goal===1?" time":" times")+(done>=goal?" ✓":""):dur(total/60)+" today";
+    $("tmSub").textContent=start?"Timer running · "+dur(total/60)+" done earlier today":(goal?dur(total/60)+" today":today.length+(today.length===1?" session":" sessions"))+(last?" · last "+ago(last.at):"")+" · only while awake and watched";
+    $("tmGo").textContent=start?"Stop and save":"Start tummy time";
+    $("tmAdd").classList.toggle("hide",!!start);$("tmUndo").classList.toggle("hide",!!start||!last);$("tmCancel").classList.toggle("hide",!start);
+  }
+  $("tmGoal").onchange=function(){var n=+this.value;careSave(function(){return {tummyGoal:n}},"Target saved")};
+  $("tmGo").onclick=function(){
+    var seen=settings.tummyStart;
+    function go(){careSave(function(){
+      if(settings.tummyStart!==seen){toast("The timer just changed. Please check and tap again.");return null}
+      if(!seen)return {tummyStart:Date.now()};
+      return {tummyStart:null,tummy:tummyWith(Math.max(1,Math.round((Date.now()-seen)/1000)))};
+    },seen?"Tummy time saved":"Tummy time started")}
+    if(seen&&Date.now()-seen>30*60000)medAsk("Save this long session?","The timer has run for "+dur((Date.now()-seen)/60000)+". If you forgot to stop it, tap Not yet, then Cancel timer.","Yes, save",go);else go();
+  };
+  $("tmCancel").onclick=function(){careSave(function(){return {tummyStart:null}},"Timer cancelled")};
+  $("tmAdd").onclick=function(){careSave(function(){return {tummy:tummyWith(300)}},"Added 5 minutes")};
+  $("tmUndo").onclick=function(){medAsk("Undo last tummy time?","This removes the most recent session.","Yes, remove",function(){careSave(function(){return {tummy:tummyLog().slice(0,-1)}},"Removed")})};
+
+  // Formula is tracked in ml. One can's total is typed in, or learned from a full can.
+  var OZ_ML=29.5735;
+  function formulaMl(since){
+    return entries.reduce(function(a,e){
+      if(e.type!=="feed"||e.kind!=="Formula"||e.at<since)return a;
+      return a+(e.oz?Number(e.oz)*OZ_ML:Number(e.ml)||0);
+    },0);
+  }
+  function formulaNow(){var f=settings.formula;return f&&f.frac?f:null}
+  function cutOff(since){return entries.length>=300&&entries[entries.length-1].at>since}
+  function fmtMl(n){return Math.round(n).toLocaleString()+" ml"}
+  function renderFormula(){
+    var f=formulaNow(),box=$("formula");
+    $("fmOpen").classList.toggle("hide",!f);$("fmBought").classList.toggle("hide",!f);
+    if(!f){box.classList.remove("soon");return}
+    var used=formulaMl(f.since),now=Date.now(),cans=f.spare+" unopened";
+    var recent=entries.filter(function(e){return e.type==="feed"&&e.kind==="Formula"&&e.at>now-3*DAY});
+    var span=recent.length?(now-Math.min.apply(null,recent.map(function(e){return e.at})))/DAY:0;
+    var rate=span>=1?formulaMl(now-3*DAY)/span:0;
+    var left=f.canMl?Math.max(0,f.frac*f.canMl-used):null;
+    var days=left!==null&&rate?Math.floor((left+f.spare*f.canMl)/rate):null;
+    var buy=days!==null?days<=f.warn:!f.spare;
+    var d=days+(days===1?" day":" days");
+    box.classList.toggle("soon",buy);
+    $("fmBig").textContent=buy?"🛒 Time to buy formula":days!==null?"About "+d+" left":cans+(f.spare===1?" can":" cans");
+    $("fmSub").textContent=(left!==null?"≈ "+fmtMl(left)+" left in the open can":fmtMl(used)+" fed from this can so far")+" · "+cans+(buy?(days!==null?" · about "+d+" left":" · this is your last can"):"")+(left===null?" · days left shows after you finish one full can":"")+(cutOff(f.since)?" · history is cut off, please set up again":"");
+  }
+  function renderCare(){renderTummy();renderFormula()}
+  $("fmEdit").addEventListener("toggle",function(){
+    var f=formulaNow();if(!this.open||!f)return;
+    var now=f.canMl?Math.max(0,f.frac-formulaMl(f.since)/f.canMl):f.frac;
+    $("fmFrac").value=String(Math.max(.25,Math.round(now*4)/4));
+    $("fmSpare").value=f.spare;$("fmMl").value=f.canMl||"";$("fmWarn").value=f.warn;
+  });
+  $("fmSave").onclick=function(){
+    var f={frac:+$("fmFrac").value,spare:Math.max(0,Math.floor(+$("fmSpare").value||0)),canMl:Math.max(0,+$("fmMl").value||0),warn:+$("fmWarn").value||3,since:Date.now()};
+    careSave(function(){$("fmEdit").open=false;return {formula:f}},"Formula saved");
+  };
+  $("fmBought").onclick=function(){careSave(function(){var f=formulaNow();return f&&{formula:Object.assign({},f,{spare:f.spare+1})}},"Added 1 can")};
+  $("fmOpen").onclick=function(){medAsk("Opened a new can?","Tap this when the old can is finished.","Yes, opened",function(){careSave(function(){
+    var f=formulaNow();if(!f)return null;
+    // Learn the can size only from a can tracked from full (ignore accidental taps).
+    var used=formulaMl(f.since),learn=f.frac===1&&used>=1000&&!cutOff(f.since);
+    return {formula:Object.assign({},f,{frac:1,since:Date.now(),spare:Math.max(0,f.spare-1),canMl:learn?Math.round(used):f.canMl})};
+  },"New can started")})};
+  setInterval(function(){if(settings.tummyStart)renderTummy()},1000);
+  setInterval(renderCare,60000);
 
   // ---- Google Sheets database (via Apps Script, with login token) ----
   function sheetsDb(URL){
